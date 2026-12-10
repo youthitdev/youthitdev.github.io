@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F5F7FD">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235B66EA'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/%3E%3Cpath d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/g%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -219,6 +220,49 @@
   .gatebox p { color: var(--muted); }
   .gatebox .acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 
+  /* 위쪽 오른쪽: 로그인 전 로그인·가입, 로그인 후 내 메뉴 */
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .mewrap { position: relative; }
+  .me { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; background: transparent; border: 0; padding: 0; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--sun); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .rolechip { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; background: var(--lime-s); color: var(--lime-d); }
+  .menu { position: absolute; right: 0; top: calc(100% + 10px); min-width: 210px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 36px rgba(70,80,140,.16); padding: 8px; display: flex; flex-direction: column; z-index: 90; }
+  .menu a, .menu button { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; font-size: 14px; text-align: left; background: none; border: 0; width: 100%; color: var(--ink); }
+  .menu a:hover, .menu button:hover { background: var(--bg); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+  @media (max-width: 860px) { .me .mename { display: none; } }
+
+  /* 로그인·가입·프로필 */
+  .authwrap { max-width: 460px; margin: 28px auto 0; display: flex; flex-direction: column; gap: 16px; }
+  .authwrap .tabs { justify-content: center; }
+  .wform { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+  .wform h3 { font-size: 18px; }
+  .wform label { font-size: 13.5px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+  .wform select, .wform input:not([type=checkbox]) { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; width: 100%; font-family: inherit; }
+  .wform input[readonly] { color: var(--muted); }
+  .wform small { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .wform .chk { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 500; font-size: 13.5px; line-height: 1.6; }
+  .wform .chk input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); flex-shrink: 0; }
+  .wform .linkbtn { background: none; border: 0; padding: 0; color: var(--blue-d); text-decoration: underline; font-size: inherit; font-weight: 700; }
+  .wform .btn { width: 100%; }
+  .formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .btn.kakao { background: #FEE500; color: #191919; box-shadow: none; }
+  .fmsg { font-size: 13.5px; text-align: center; min-height: 1.2em; color: var(--pink-d); }
+  .fmsg.ok { color: var(--lime-d); }
+  .welcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px; }
+  .val { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .val h3 { font-size: 17px; margin-top: 6px; }
+  .val p { color: var(--muted); font-size: 14.5px; }
+  .val .btn { margin-top: 8px; }
+  .val .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 6px var(--rose-s); margin: 6px 6px 0; }
+  .val:nth-child(2) .dot { background: var(--lime); box-shadow: 0 0 0 6px var(--lime-s); }
+  .val:nth-child(3) .dot { background: var(--blue); box-shadow: 0 0 0 6px var(--blue-s); }
+  .profwrap { max-width: 620px; display: flex; flex-direction: column; gap: 16px; }
+  .stbadge { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 12px; border-radius: 99px; }
+  .stbadge.ok { background: var(--lime-s); color: var(--lime-d); } .stbadge.wait { background: var(--sky-s); color: #1D6FB8; } .stbadge.no { background: var(--sun-s); color: #8A6200; } .stbadge.bad { background: var(--pink-s); color: var(--pink-d); }
+  dialog.policy { max-width: 640px; width: calc(100% - 32px); border: 0; border-radius: 22px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog.policy::backdrop { background: rgba(20,24,50,.45); }
+  dialog.policy .pbody2 { max-height: 60vh; overflow-y: auto; font-size: 13px; line-height: 1.7; color: #444; }
   footer { margin-top: 56px; padding: 24px 0 8px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
   footer b { font-family: var(--f-head); font-weight: 400; font-size: 20px; color: var(--blue); }
   footer a { text-decoration: underline; }
@@ -232,7 +276,7 @@
     <a class="logo" href="#home" aria-label="유스-잇 홈"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></b><span>유스<i>-</i>잇</span></a>
     <nav class="nav" aria-label="주 메뉴" id="nav"></nav>
     <span class="sp"></span>
-    <a class="btn sm ghost" href="/routine/">한끗루틴 가기</a>
+    <div class="tools" id="tools"></div>
   </div>
 </header>
 
@@ -303,11 +347,74 @@
   <!-- 아직 준비 중인 메뉴 -->
   <section class="view" id="v-soon" hidden><div class="gatebox" id="soon"></div></section>
 
+  <!-- 로그인 · 가입 (한끗루틴과 같은 계정) -->
+  <section class="view" id="v-login" hidden>
+    <div class="authwrap">
+      <div class="tabs" role="group" aria-label="로그인 또는 가입">
+        <a class="tab" href="#login" id="tab-login" aria-pressed="true">로그인</a>
+        <a class="tab" href="#signup" id="tab-signup" aria-pressed="false">가입하기</a>
+      </div>
+      <form class="wform" id="login-form" novalidate>
+        <h3>다시 만나서 반가워요</h3>
+        <label for="li-mail">이메일<input type="email" id="li-mail" placeholder="example@email.com" autocomplete="username" inputmode="email"></label>
+        <label for="li-pw">비밀번호<input type="password" id="li-pw" placeholder="비밀번호" autocomplete="current-password"></label>
+        <button class="btn" type="submit">로그인</button>
+        <button class="btn kakao" type="button" data-kakao="1">💬 카카오로 시작하기</button>
+        <p class="fmsg" id="li-msg" role="status"></p>
+        <small>한끗루틴에서 쓰던 계정으로 그대로 로그인해요. <button class="linkbtn" type="button" id="btn-reset">비밀번호를 잊었어요</button></small>
+      </form>
+      <form class="wform" id="signup-form" novalidate hidden>
+        <h3>유스-잇에 가입해요</h3>
+        <div class="notice info">한끗루틴에서 쓰던 계정이 있다면 가입하지 않고 로그인하면 돼요. 같은 계정이에요.</div>
+        <label for="su-nick">닉네임<input type="text" id="su-nick" placeholder="앱에서 쓸 이름" maxlength="20"></label>
+        <label for="su-name">이름 (실명)<input type="text" id="su-name" placeholder="이름" autocomplete="name"></label>
+        <label for="su-birth">생년월일<input type="date" id="su-birth"></label>
+        <label for="su-mail">이메일<input type="email" id="su-mail" placeholder="example@email.com" autocomplete="email" inputmode="email"></label>
+        <label for="su-pw">비밀번호<input type="password" id="su-pw" placeholder="6자 이상" autocomplete="new-password"></label>
+        <label for="su-phone">휴대폰번호<input type="tel" id="su-phone" placeholder="'-' 없이 입력" autocomplete="tel" inputmode="numeric"></label>
+        <div class="formgrid">
+          <label for="su-sido">거주 지역<select id="su-sido" data-sido="su-gu"></select></label>
+          <label for="su-gu">시/군/구<select id="su-gu"><option value="">시/군/구 선택</option></select></label>
+        </div>
+        <label for="su-school">지금 어떤 상태인가요<select id="su-school"><option value="">재학 상태 선택</option><option value="out_of_school">학교 밖 청소년이에요</option><option value="enrolled">학교를 다녀요</option><option value="alternative">대안학교를 다녀요</option></select></label>
+        <small>이름, 연락처, 지역은 운영진만 볼 수 있어요. 다른 친구들에게는 닉네임만 보여요.</small>
+        <label class="chk" for="su-age"><input type="checkbox" id="su-age"><span>[필수] 만 14세 이상입니다.</span></label>
+        <label class="chk" for="su-agree"><input type="checkbox" id="su-agree"><span>[필수] 개인정보 수집 및 이용에 동의해요. <button class="linkbtn" type="button" id="btn-policy">자세히</button></span></label>
+        <label class="chk" for="su-mkt"><input type="checkbox" id="su-mkt"><span>[선택] 마케팅 정보 수신에 동의해요.</span></label>
+        <button class="btn" type="submit">가입하기</button>
+        <button class="btn kakao" type="button" data-kakao="1">💬 카카오로 시작하기</button>
+        <p class="fmsg" id="su-msg" role="status"></p>
+        <small>카카오로 시작하면 기본 정보는 다음 화면에서 입력해요. 끗짱으로 가입하려면 <a href="/routine/" style="text-decoration:underline">한끗루틴</a>에서 가입해 주세요.</small>
+      </form>
+    </div>
+  </section>
+
+  <!-- 가입 뒤 처음 안내 -->
+  <section class="view" id="v-welcome" hidden>
+    <div class="sec">
+      <div class="sec-head"><div><h2 id="welcome-h">환영해요!</h2><p>시작하기 전에 세 가지만 살펴봐요. 나중에 해도 괜찮아요.</p></div></div>
+      <div class="welcome">
+        <div class="val"><div class="dot"></div><h3>1. 닉네임 확인</h3><p>커뮤니티와 후기에는 닉네임만 보여요. 언제든 바꿀 수 있어요.</p><a class="btn sm ghost" href="#profile">내 정보 보기</a></div>
+        <div class="val"><div class="dot"></div><h3>2. 학교 밖 청소년 확인</h3><p>프로그램에 처음 신청할 때 확인 서류를 한 번 내야 해요. 지금 안 내도 둘러볼 수 있어요.</p><a class="btn sm ghost" href="/routine/?tab=my">서류 내러 가기 ↗</a></div>
+        <div class="val"><div class="dot"></div><h3>3. 프로그램 둘러보기</h3><p>지금 모집 중인 프로그램을 골라봐요.</p><a class="btn sm" href="#programs">프로그램 보기</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 내 정보 -->
+  <section class="view" id="v-profile" hidden>
+    <div class="sec">
+      <div class="sec-head"><div><h2>내 정보</h2><p>한끗루틴과 같은 계정이에요. 여기서 바꾸면 한끗루틴에도 바로 반영돼요.</p></div></div>
+      <div class="profwrap" id="prof-body"></div>
+    </div>
+  </section>
+
   <footer>
     <div><b>유스-잇</b><br>유스보이스가 운영하는 학교 밖 청소년 커뮤니티 · Youth-it<br>우리의 약속: 이유를 묻지 않아요. 서로의 이야기를 존중해요.</div>
     <p>문의는 <a href="/routine/">한끗루틴</a> 안의 문의하기로 남겨 주세요.</p>
   </footer>
 </main>
+<dialog class="policy" id="policy-dlg"><h3 style="font-size:17px;margin-bottom:12px">개인정보처리방침</h3><div class="pbody2" id="policy-body">불러오는 중...</div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 
 <script>
 (function () {
@@ -332,7 +439,35 @@
     record: ['내 기록은 준비 중이에요', '내가 한 활동과 나다움 포인트를 한곳에서 보는 화면이 곧 열려요. 지금은 한끗루틴의 내 정보에서 볼 수 있어요.']
   };
 
-  var state = { kind: 'all', programs: null, loadError: false };
+  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '' };
+
+  /* 로그인: 한끗루틴(/routine/)과 같은 주소·같은 저장 키라서 로그인 상태가 자동으로 함께 쓰임 */
+  var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sb-ynqvhsffoesjzefitafv-auth-token' }
+  }) : null;
+var REGION_DATA = {
+  '서울특별시': ['종로구','중구','용산구','성동구','광진구','동대문구','중랑구','성북구','강북구','도봉구','노원구','은평구','서대문구','마포구','양천구','강서구','구로구','금천구','영등포구','동작구','관악구','서초구','강남구','송파구','강동구'],
+  '부산광역시': ['중구','서구','동구','영도구','부산진구','동래구','남구','북구','해운대구','사하구','금정구','강서구','연제구','수영구','사상구','기장군'],
+  '대구광역시': ['중구','동구','서구','남구','북구','수성구','달서구','달성군','군위군'],
+  '인천광역시': ['중구','동구','미추홀구','연수구','남동구','부평구','계양구','서구','강화군','옹진군'],
+  '광주광역시': ['동구','서구','남구','북구','광산구'],
+  '대전광역시': ['동구','중구','서구','유성구','대덕구'],
+  '울산광역시': ['중구','남구','동구','북구','울주군'],
+  '세종특별자치시': ['세종특별자치시'],
+  '경기도': ['수원시','성남시','의정부시','안양시','부천시','광명시','평택시','동두천시','안산시','고양시','과천시','구리시','남양주시','오산시','시흥시','군포시','의왕시','하남시','용인시','파주시','이천시','안성시','김포시','화성시','광주시','양주시','포천시','여주시','연천군','가평군','양평군'],
+  '강원특별자치도': ['춘천시','원주시','강릉시','동해시','태백시','속초시','삼척시','홍천군','횡성군','영월군','평창군','정선군','철원군','화천군','양구군','인제군','고성군','양양군'],
+  '충청북도': ['청주시','충주시','제천시','보은군','옥천군','영동군','증평군','진천군','괴산군','음성군','단양군'],
+  '충청남도': ['천안시','공주시','보령시','아산시','서산시','논산시','계룡시','당진시','금산군','부여군','서천군','청양군','홍성군','예산군','태안군'],
+  '전북특별자치도': ['전주시','군산시','익산시','정읍시','남원시','김제시','완주군','진안군','무주군','장수군','임실군','순창군','고창군','부안군'],
+  '전라남도': ['목포시','여수시','순천시','나주시','광양시','담양군','곡성군','구례군','고흥군','보성군','화순군','장흥군','강진군','해남군','영암군','무안군','함평군','영광군','장성군','완도군','진도군','신안군'],
+  '경상북도': ['포항시','경주시','김천시','안동시','구미시','영주시','영천시','상주시','문경시','경산시','의성군','청송군','영양군','영덕군','청도군','고령군','성주군','칠곡군','예천군','봉화군','울진군','울릉군'],
+  '경상남도': ['창원시','진주시','통영시','사천시','김해시','밀양시','거제시','양산시','의령군','함안군','창녕군','고성군','남해군','하동군','산청군','함양군','거창군','합천군'],
+  '제주특별자치도': ['제주시','서귀포시'],
+};
+
+  var ROLE_LABEL = { kkutjjang: '끗짱', observer: '참관' };
+  var VERIFY = { none: ['미제출', 'no'], pending: ['검토 중', 'wait'], approved: ['확인 완료', 'ok'], rejected: ['반려됨', 'bad'] };
+  var SCHOOL = { out_of_school: '학교 밖 청소년', enrolled: '학교를 다녀요', alternative: '대안학교를 다녀요' };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -512,7 +647,7 @@
   function applyBlock(p) {
     var link = ROUTINE_BASE + '?routine=' + encodeURIComponent(p.id);
     var info = '<div class="notice info">한끗루틴에서 진행하는 프로그램이에요. 신청과 인증은 한끗루틴 화면에서 해요.</div>';
-    if (p.open) return info + '<a class="btn" href="' + link + '">한끗루틴에서 신청하기 ↗</a><small>처음이라면 한끗루틴에서 가입한 뒤 신청할 수 있어요</small>';
+    if (p.open) return info + '<a class="btn" href="' + link + '">한끗루틴에서 신청하기 ↗</a>' + (state.user ? '' : '<small>처음이라면 <a href="#signup" style="text-decoration:underline">가입</a>한 뒤 신청할 수 있어요</small>');
     if (p.status === 'recruit' && p.recruitStart && todayKST() < p.recruitStart) return info + '<div class="notice warn">' + esc(fmtDate(p.recruitStart)) + '부터 신청할 수 있어요.</div><a class="btn ghost" href="' + link + '">한끗루틴에서 미리 보기 ↗</a>';
     return info + '<div class="notice warn">' + (p.ing ? '지금 진행 중이라 새로 신청할 수 없어요.' : '모집이 끝났어요.') + ' 다음 프로그램을 기다려 주세요.</div><a class="btn ghost" href="' + link + '">한끗루틴에서 보기 ↗</a>';
   }
@@ -545,6 +680,160 @@
       '<aside class="box apply">' + applyBlock(p) + '</aside>';
   }
 
+  /* ── 위쪽 오른쪽 ── */
+  function renderTools() {
+    var t = $('#tools');
+    if (!state.authReady) { t.innerHTML = ''; return; }
+    if (!state.user) { t.innerHTML = '<a class="btn ghost sm" href="#login">로그인</a><a class="btn sm" href="#signup">가입하기</a>'; return; }
+    var name = (state.profile && state.profile.name) || '나', role = state.profile && ROLE_LABEL[state.profile.role];
+    t.innerHTML = '<div class="mewrap"><button class="me" type="button" id="me-btn" aria-haspopup="true" aria-expanded="false"><span class="mename">' + esc(name) + '님</span>' +
+      (role ? '<span class="rolechip">' + esc(role) + '</span>' : '') + '<span class="avatar">' + esc(name.charAt(0)) + '</span></button>' +
+      '<div class="menu" id="menu" hidden><a href="#profile">내 정보</a><a href="' + ROUTINE_BASE + '">한끗루틴 가기 ↗</a><hr><button type="button" data-logout="1">로그아웃</button></div></div>';
+  }
+  function closeMenu() { var m = $('#menu'), b = $('#me-btn'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
+
+  function needsBasicInfo(p) {
+    return p.role === 'youth' ? (!p.real_name || !p.birth_date || !p.phone || !p.region_sido) : (!p.real_name || !p.phone);
+  }
+  function loadProfile() {
+    if (!state.user) { state.profile = null; return Promise.resolve(); }
+    return sb.from('profiles').select('name,real_name,birth_date,phone,region_sido,region_sigugun,school_status,verify_status,role,kkutjjang_status')
+      .eq('id', state.user.id).maybeSingle().then(function (res) {
+        state.profile = res.data || null;
+        // 프로필이 아직 없거나(가입 직후 드물게) 카카오 첫 로그인처럼 기본 정보가 비면 → 한끗루틴의 추가 정보 화면에서 마저 입력
+        if (!state.profile || needsBasicInfo(state.profile)) { location.href = ROUTINE_BASE; }
+      });
+  }
+  function onSession(session) {
+    var uid = session && session.user ? session.user.id : null;
+    var changed = uid !== (state.user && state.user.id);
+    state.user = session ? session.user : null;
+    if (!changed && state.authReady) return Promise.resolve();
+    return loadProfile().then(function () { state.authReady = true; renderTools(); route(); });
+  }
+
+  /* ── 시/도 · 시/군/구 ── */
+  function fillSido(sel, val) {
+    sel.innerHTML = '<option value="">시/도 선택</option>' + Object.keys(REGION_DATA).map(function (k) { return '<option' + (k === val ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  }
+  function fillGu(sel, sido, val) {
+    sel.innerHTML = '<option value="">시/군/구 선택</option>' + (REGION_DATA[sido] || []).map(function (k) { return '<option' + (k === val ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  }
+
+  /* ── 로그인 · 가입 ── */
+  function setMsg(id, text, ok) { var el = $('#' + id); el.textContent = text || ''; el.classList.toggle('ok', !!ok); }
+  function renderAuth(tab) {
+    $('#login-form').hidden = tab !== 'login';
+    $('#signup-form').hidden = tab !== 'signup';
+    $('#tab-login').setAttribute('aria-pressed', String(tab === 'login'));
+    $('#tab-signup').setAttribute('aria-pressed', String(tab === 'signup'));
+    if (tab === 'signup' && !$('#su-sido').options.length) fillSido($('#su-sido'), '');
+  }
+  function afterLogin() { var to = state.returnTo || '#home'; state.returnTo = ''; location.hash = to; }
+
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('#li-mail').value.trim(), pw = $('#li-pw').value;
+    if (!email || !pw) return setMsg('li-msg', '이메일과 비밀번호를 입력해 주세요.');
+    setMsg('li-msg', '로그인 중...', true);
+    sb.auth.signInWithPassword({ email: email, password: pw }).then(function (res) {
+      if (res.error) return setMsg('li-msg', /Invalid/.test(res.error.message) ? '이메일 또는 비밀번호가 틀려요.' : res.error.message);
+      setMsg('li-msg', '');
+      onSession(res.data.session).then(afterLogin);
+    });
+  });
+  $('#btn-reset').addEventListener('click', function () {
+    var email = $('#li-mail').value.trim() || (prompt('가입한 이메일 주소를 입력해 주세요') || '').trim();
+    if (!email) return;
+    setMsg('li-msg', '재설정 메일 보내는 중...', true);
+    // 새 비밀번호 정하는 화면은 한끗루틴에 있음 → 메일 링크도 한끗루틴으로
+    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + ROUTINE_BASE }).then(function (res) {
+      if (res.error) setMsg('li-msg', res.error.message);
+      else setMsg('li-msg', email + '로 재설정 링크를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.', true);
+    });
+  });
+  $('#signup-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (id) { return $('#' + id).value.trim(); };
+    var name = v('su-nick'), real = v('su-name'), birth = $('#su-birth').value, email = v('su-mail'), pw = $('#su-pw').value,
+      phone = v('su-phone').replace(/[^0-9]/g, ''), sido = $('#su-sido').value, gu = $('#su-gu').value, school = $('#su-school').value;
+    // 한끗루틴 가입(doSignup)과 같은 규칙·같은 정보 — 서버 트리거(handle_new_user)가 이 정보로 프로필을 만듦
+    if (!name || !real || !email || !pw || !phone || !birth || !sido || !gu) return setMsg('su-msg', '모든 항목을 입력해 주세요.');
+    if (!$('#su-age').checked || !$('#su-agree').checked) return setMsg('su-msg', '필수 동의 항목에 체크해 주세요.');
+    var age = Math.floor((Date.now() - new Date(birth).getTime()) / (365.25 * 864e5));
+    if (age < 14) return setMsg('su-msg', '만 14세 이상만 가입할 수 있어요.');
+    if (pw.length < 6) return setMsg('su-msg', '비밀번호는 6자 이상이어야 해요.');
+    if (!school) return setMsg('su-msg', '재학 상태를 골라 주세요.');
+    setMsg('su-msg', '가입 중...', true);
+    sb.auth.signUp({ email: email, password: pw, options: { data: {
+      name: name, role: 'youth', real_name: real, birth_date: birth, phone: phone,
+      region_sido: sido, region_sigugun: gu, school_status: school, marketing_agreed: $('#su-mkt').checked
+    } } }).then(function (res) {
+      if (res.error) return setMsg('su-msg', /registered/i.test(res.error.message) ? '이미 가입된 이메일이에요. 로그인해 주세요.' : res.error.message);
+      if (!res.data.session) return setMsg('su-msg', '가입됐어요! ' + email + '로 온 확인 메일을 눌러 주세요.', true);
+      setMsg('su-msg', '');
+      state.returnTo = '#welcome';
+      onSession(res.data.session).then(afterLogin);
+    });
+  });
+  function kakaoLogin() {
+    // 카카오 첫 로그인은 기본 정보가 비어 있어서 한끗루틴의 추가 정보 화면으로 넘어감 — 역할은 청소년으로
+    try { sessionStorage.setItem('hankkut_kakao_role', 'youth'); } catch (e) {}
+    sb.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo: location.origin + '/', scopes: 'profile_nickname profile_image' } })
+      .then(function (res) { if (res.error) { setMsg('li-msg', res.error.message); setMsg('su-msg', res.error.message); } });
+  }
+  var policyLoaded = false;
+  function openPolicy() {
+    var d = $('#policy-dlg');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    if (policyLoaded) return;
+    // 처리방침 원문은 한끗루틴 한 곳에만 두고 가져와서 보여줌(두 군데 고치다 어긋나지 않게)
+    fetch(ROUTINE_BASE, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html'), sheet = doc.querySelector('#policySheetBg .sheet');
+      if (!sheet) throw new Error('no policy');
+      $$('.sheet-handle, button, script', sheet).forEach(function (n) { n.remove(); });
+      var title = sheet.firstElementChild; if (title && /개인정보처리방침/.test(title.textContent)) title.remove();
+      $('#policy-body').innerHTML = sheet.innerHTML; policyLoaded = true;
+    }).catch(function () { $('#policy-body').innerHTML = '불러오지 못했어요. <a href="' + ROUTINE_BASE + '" style="text-decoration:underline">한끗루틴</a>에서 확인해 주세요.'; });
+  }
+
+  /* ── 내 정보 ── */
+  function renderProfile() {
+    var p = state.profile, el = $('#prof-body');
+    if (!p) { el.innerHTML = '<div class="skel" style="height:220px"></div>'; return; }
+    var youth = p.role === 'youth', vs = VERIFY[p.verify_status || 'none'] || VERIFY.none;
+    el.innerHTML =
+      '<form class="wform" id="prof-form" novalidate><h3>기본 정보</h3>' +
+      '<label for="pf-nick">닉네임<input type="text" id="pf-nick" maxlength="20" value="' + esc(p.name || '') + '"></label>' +
+      '<div class="formgrid"><label>이름 (실명)<input type="text" readonly value="' + esc(p.real_name || '') + '"></label>' +
+      '<label>생년월일<input type="text" readonly value="' + esc(p.birth_date || '') + '"></label></div>' +
+      '<label for="pf-phone">휴대폰번호<input type="tel" id="pf-phone" inputmode="numeric" value="' + esc(p.phone || '') + '"></label>' +
+      '<div class="formgrid"><label for="pf-sido">거주 지역<select id="pf-sido" data-sido="pf-gu"></select></label><label for="pf-gu">시/군/구<select id="pf-gu"></select></label></div>' +
+      '<small>이름과 생년월일은 바꿀 수 없어요. 잘못 적었다면 한끗루틴 문의하기로 알려 주세요.</small>' +
+      '<button class="btn" type="submit">저장하기</button><p class="fmsg" id="pf-msg" role="status"></p></form>' +
+      (youth ? '<div class="box"><h3>학교 밖 청소년 확인</h3><p style="margin:6px 0 10px"><span class="stbadge ' + vs[1] + '">' + vs[0] + '</span>' +
+        (p.school_status ? ' <span class="note2" style="margin-left:6px">' + esc(SCHOOL[p.school_status] || '') + '</span>' : '') + '</p>' +
+        '<p class="note2">' + (p.verify_status === 'approved' ? '확인이 끝났어요. 다음 프로그램부터는 서류를 내지 않아도 돼요.' :
+          p.verify_status === 'pending' ? '운영진이 서류를 살펴보고 있어요. 확인되면 알림으로 알려드릴게요.' :
+          '프로그램에 처음 신청할 때 확인 서류를 한 번 내면 돼요.') + '</p>' +
+        (p.verify_status === 'approved' || p.verify_status === 'pending' ? '' : '<a class="btn sm" style="margin-top:12px" href="' + ROUTINE_BASE + '?tab=my">한끗루틴에서 서류 내기 ↗</a>') + '</div>' : '') +
+      '<div class="box"><h3>알림 · 탈퇴</h3><p class="note2">알림 설정과 회원 탈퇴는 한끗루틴의 MY 화면에서 할 수 있어요.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn sm ghost" href="' + ROUTINE_BASE + '?tab=my">한끗루틴 MY 가기 ↗</a><button class="btn sm ghost" type="button" data-logout="1">로그아웃</button></div></div>';
+    fillSido($('#pf-sido'), p.region_sido || ''); fillGu($('#pf-gu'), p.region_sido || '', p.region_sigugun || '');
+    $('#prof-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nick = $('#pf-nick').value.trim(), phone = $('#pf-phone').value.replace(/[^0-9]/g, ''), sido = $('#pf-sido').value, gu = $('#pf-gu').value;
+      if (!nick) return setMsg('pf-msg', '닉네임을 적어 주세요.');
+      if (youth && (!phone || !sido || !gu)) return setMsg('pf-msg', '연락처와 거주 지역을 모두 적어 주세요.');
+      setMsg('pf-msg', '저장 중...', true);
+      var upd = { name: nick, phone: phone || null, region_sido: sido || null, region_sigugun: gu || null };
+      sb.from('profiles').update(upd).eq('id', state.user.id).then(function (res) {
+        if (res.error) return setMsg('pf-msg', '저장하지 못했어요: ' + res.error.message);
+        Object.keys(upd).forEach(function (k) { p[k] = upd[k]; });
+        renderTools(); setMsg('pf-msg', '저장했어요.', true);
+      });
+    });
+  }
+
   function renderSoon(key) {
     var s = SOON[key];
     $('#soon').innerHTML = '<h2>' + esc(s[0]) + '</h2><p>' + esc(s[1]) + '</p><div class="acts"><a class="btn" href="#programs">프로그램 둘러보기</a><a class="btn ghost" href="' + ROUTINE_BASE + '">한끗루틴 가기</a></div>';
@@ -556,19 +845,35 @@
     if (h === 'programs') view = 'programs';
     else if (/^program-\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
     else if (h === 'community' || h === 'record') { view = 'soon'; arg = h; }
+    else if (h === 'login' || h === 'signup') { view = 'login'; arg = h; }
+    else if (h === 'welcome' || h === 'profile') {
+      view = h;
+      if (state.authReady && !state.user) { state.returnTo = '#' + h; view = 'login'; arg = 'login'; }
+    }
     $$('.view').forEach(function (v) { v.hidden = v.id !== 'v-' + view; });
+    if (view === 'login' && state.user) { view = 'home'; }
     var navKey = view === 'program' ? 'programs' : view === 'soon' ? arg : view;
+    closeMenu();
     $$('#nav a').forEach(function (a) { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (view !== 'program') document.title = '유스-잇 · 학교 밖 청소년 커뮤니티';
     if (view === 'home') renderHome();
     else if (view === 'programs') renderPrograms();
     else if (view === 'program') renderDetail(arg);
-    else renderSoon(arg);
+    else if (view === 'login') renderAuth(arg);
+    else if (view === 'profile') renderProfile();
+    else if (view === 'welcome') $('#welcome-h').textContent = '환영해요, ' + ((state.profile && state.profile.name) || '') + '님!';
+    else if (view === 'soon') renderSoon(arg);
   }
   var lastHash = null;
   window.addEventListener('hashchange', function () { route(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
 
   document.addEventListener('click', function (e) {
+    var mb = e.target.closest('#me-btn');
+    if (mb) { var m = $('#menu'); m.hidden = !m.hidden; mb.setAttribute('aria-expanded', String(!m.hidden)); return; }
+    if (!e.target.closest('#menu')) closeMenu();
+    if (e.target.closest('[data-logout]')) { closeMenu(); sb.auth.signOut().then(function () { location.hash = '#home'; }); return; }
+    if (e.target.closest('[data-kakao]')) { kakaoLogin(); return; }
+    if (e.target.closest('#btn-policy')) { e.preventDefault(); openPolicy(); return; }
     var t = e.target.closest('[data-kind],[data-kindgo],[data-sl],[data-sd]');
     if (!t) return;
     if (t.dataset.kind) { state.kind = t.dataset.kind; renderPrograms(); }
@@ -577,11 +882,23 @@
     else if (t.dataset.sd) { goSlide(Number(t.dataset.sd)); startSlides(); }
   });
 
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (t.dataset && t.dataset.sido) fillGu($('#' + t.dataset.sido), t.value, '');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
   renderSlider();
   startSlides();
   route();
   lastHash = location.hash;
   loadPrograms().then(route);
+  if (sb) {
+    sb.auth.getSession().then(function (res) { return onSession(res.data && res.data.session); });
+    sb.auth.onAuthStateChange(function (event, session) {
+      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; renderTools(); route(); }
+      else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') onSession(session);
+    });
+  } else { state.authReady = true; renderTools(); }
 })();
 </script>
 </body>
