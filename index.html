@@ -2,31 +2,518 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>유스-잇 · 준비 중</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>유스-잇 · 학교 밖 청소년 커뮤니티</title>
+<meta name="description" content="학교 밖 청소년을 잇고 나답게 성장하는 커뮤니티, 유스-잇. 한끗루틴, [ ]소모임, TMI 프로젝트를 한곳에서 찾아보세요.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F7FD">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235B66EA'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/%3E%3Cpath d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-  :root { --blue:#2E33BC; --ink:#111; --sub:#666; --bg:#f4f6ff; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
-         background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
-  main { width:100%; max-width:420px; text-align:center; }
-  h1 { font-size:30px; margin:0 0 8px; color:var(--blue); letter-spacing:-0.5px; }
-  p { margin:0 0 6px; color:var(--sub); line-height:1.6; font-size:15px; }
-  .card { margin-top:28px; background:#fff; border-radius:20px; padding:22px 18px; box-shadow:0 4px 18px rgba(46,51,188,.08); }
-  .card b { display:block; font-size:16px; margin-bottom:4px; }
-  a.btn { display:block; margin-top:14px; padding:14px 0; border-radius:14px; background:var(--blue); color:#fff; text-decoration:none; font-weight:800; font-size:15px; }
+  /* 유스-잇 1단계: 홈 · 프로그램 목록 · 프로그램 상세 (로그인 없이 보기)
+     색: 로고 파랑·핑크·연두 파스텔. 컴퓨터는 위쪽 가로 메뉴, 좁은 화면은 아래 탭 바 */
+  :root {
+    color-scheme: light;
+    --bg: #F5F7FD; --panel: #FFFFFF; --line: #E6E9F4; --ink: #1F2440; --muted: #666C8A;
+    --blue: #5B66EA; --blue-s: #E8EBFF; --blue-d: #3D3DC8;
+    --lime: #9CCF5A; --lime-s: #EEF7DD; --lime-d: #4F7A14;
+    --pink: #F57FA6; --pink-s: #FDE6EE; --pink-d: #C2275F;
+    --sun: #FFC93C; --sun-s: #FFF3CC; --rose: #FF6B9A; --rose-s: #FFE3EC; --sky-s: #E1F1FF;
+    --shadow: 0 8px 24px rgba(70, 80, 140, .08);
+    --f-head: 'Jua', 'Noto Sans KR', system-ui, sans-serif;
+    --f-body: 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 70; background: var(--bg); }
+  h1, h2, h3, h4, p { margin: 0; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  img { max-width: 100%; display: block; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+
+  .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .top-in { display: flex; align-items: center; gap: 22px; max-width: 1180px; margin: 0 auto; padding: 10px max(32px, env(safe-area-inset-right, 0px)) 10px max(32px, env(safe-area-inset-left, 0px)); }
+  .logo { font-family: var(--f-head); font-size: 28px; letter-spacing: -0.01em; color: var(--blue); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .logo b { width: 30px; height: 30px; border-radius: 10px; background: var(--blue); display: inline-flex; align-items: center; justify-content: center; }
+  .logo i { font-style: normal; color: var(--pink); }
+  .nav { display: flex; gap: 4px; }
+  .nav a { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 99px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .nav a svg { display: none; flex-shrink: 0; }
+  .nav a:hover { background: var(--bg); color: var(--ink); }
+  .nav a[aria-current="page"] { background: var(--blue-s); color: var(--blue-d); font-weight: 700; }
+  .top .sp { flex: 1; }
+  .content { max-width: 1180px; margin: 0 auto; padding: 8px max(32px, env(safe-area-inset-right, 0px)) 24px max(32px, env(safe-area-inset-left, 0px)); min-height: calc(100vh - 140px); }
+  @media (max-width: 860px) {
+    .top-in { padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); gap: 12px; }
+    .logo { font-size: 26px; }
+    .nav { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); gap: 0; }
+    .nav a { flex: 1; flex-direction: column; gap: 2px; font-size: 11.5px; padding: 6px 2px; border-radius: 12px; text-align: center; }
+    .nav a svg { display: block; }
+    .content { padding: 4px 16px 100px; }
+    .top .btn.sm { padding: 6px 12px; font-size: 13px; }
+  }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--blue); color: #FFFFFF; border: 0; border-radius: 14px; padding: 12px 22px; font-weight: 700; font-size: 15px; box-shadow: 0 6px 16px rgba(91,102,234,.28); transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(91,102,234,.34); }
+  .btn.ghost { background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .btn[aria-disabled="true"] { opacity: .5; cursor: default; box-shadow: none; transform: none; pointer-events: none; }
+  .btn.sm { padding: 7px 16px; font-size: 13.5px; border-radius: 12px; }
+
+  .sec { margin-top: 44px; }
+  .sec:first-child { margin-top: 12px; }
+  .sec h2 { font-family: var(--f-head); font-size: clamp(24px, 3.4vw, 30px); font-weight: 400; letter-spacing: -0.01em; }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; margin-bottom: 18px; }
+  .sec-head p { color: var(--muted); max-width: 54ch; margin-top: 4px; }
+
+  /* 홈 슬라이드 */
+  .tagline { font-family: var(--f-head); font-weight: 400; font-size: clamp(26px, 4.4vw, 40px); letter-spacing: -0.02em; margin-bottom: 14px; }
+  .tagline em { font-style: normal; color: var(--blue); }
+  .slider { position: relative; border-radius: 28px; overflow: hidden; touch-action: pan-y; }
+  .track { display: flex; transition: transform .5s ease; }
+  .slide { --cs: var(--blue-s); --c: var(--blue); --cd: var(--blue-d); flex: 0 0 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); background: linear-gradient(120deg, var(--cs), #FFFFFF 130%); }
+  .slide.lime { --cs: var(--lime-s); --c: var(--lime); --cd: var(--lime-d); }
+  .slide.pink { --cs: var(--pink-s); --c: var(--pink); --cd: var(--pink-d); }
+  .slide .txt { padding: 22px 36px 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .slide .toprow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .slide .tagb { font-size: 12.5px; font-weight: 700; background: #FFFFFF; color: var(--cd); padding: 2px 12px; border-radius: 99px; }
+  .slide h2 { font-family: var(--f-head); font-weight: 400; font-size: clamp(28px, 4vw, 36px); letter-spacing: -0.02em; line-height: 1.2; }
+  .slide .q { font-weight: 700; font-size: 15.5px; }
+  .slide .desc { color: var(--muted); font-size: 14.5px; line-height: 1.6; max-width: 60ch; }
+  .slide .hash { color: var(--cd); font-size: 12.5px; font-weight: 500; }
+  .slide .btn { align-self: flex-start; margin-top: 8px; background: var(--c); box-shadow: none; padding: 9px 18px; font-size: 14px; }
+  .slide.lime .btn, .slide.pink .btn { color: var(--ink); }
+  .slide .art { position: relative; }
+  .slide .art i { position: absolute; border-radius: 50%; display: block; }
+  .slide .art .a1 { width: 150px; height: 150px; background: var(--c); right: 12%; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  .slide.lime .art .a1, .slide.pink .art .a1 { color: var(--ink); }
+  .slide .art .a2 { width: 64px; height: 64px; background: var(--sun-s); right: 5%; top: 12%; }
+  .slide .art .a3 { width: 44px; height: 44px; background: var(--rose-s); left: 8%; bottom: 14%; }
+  .sctl { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .sbtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #FFFFFF; color: var(--ink); font-size: 18px; line-height: 1; padding: 0; }
+  .dots { display: flex; gap: 8px; }
+  .dots button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: rgba(31,36,64,.22); }
+  .dots button[aria-current="true"] { width: 26px; border-radius: 9px; background: var(--ink); }
+  @media (max-width: 700px) {
+    .slide { grid-template-columns: 1fr; }
+    .slide .art { display: none; }
+    .slide .txt { padding: 20px 20px 56px; }
+    .sctl { right: 14px; bottom: 14px; gap: 6px; }
+    .sctl .sbtn { width: 30px; height: 30px; }
+  }
+  .moreprog { display: flex; justify-content: center; margin-top: 22px; }
+
+  /* 프로그램 카드 */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab { background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #FFFFFF; font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .pcard { --c: var(--blue); --cs: var(--blue-s); --cd: var(--blue-d); background: var(--panel); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; box-shadow: var(--shadow); transition: transform .12s; }
+  .pcard:hover { transform: translateY(-3px); }
+  .cover { --c: var(--blue); --cs: var(--blue-s); --cd: var(--blue-d); height: 96px; position: relative; overflow: hidden; background: var(--cs); }
+  .cover.img { height: 150px; }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover .sh1 { position: absolute; width: 130px; height: 130px; border-radius: 50%; right: -30px; top: -44px; background: var(--c); opacity: .85; }
+  .cover .sh2 { position: absolute; width: 60px; height: 60px; border-radius: 50%; left: 40%; bottom: -26px; background: var(--c); opacity: .35; }
+  .cover .kindb { position: absolute; left: 14px; top: 14px; font-size: 12.5px; font-weight: 700; background: #FFFFFF; color: var(--cd); padding: 2px 12px; border-radius: 99px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .pbody { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .badge { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
+  .badge.pt { background: var(--sun-s); color: #8A6200; }
+  .badge.rec { background: var(--bg); color: var(--muted); }
+  .dd { font-size: 12.5px; font-weight: 700; color: #D6396F; white-space: nowrap; }
+  .dd.ing { color: var(--lime-d); }
+  .pbody h3 { font-size: 17.5px; font-weight: 700; line-height: 1.4; }
+  .pbody .meta { color: var(--muted); font-size: 13.5px; }
+  .capbar { height: 8px; border-radius: 8px; background: var(--bg); overflow: hidden; margin-top: auto; }
+  .capbar div { height: 100%; background: var(--c); border-radius: 8px; }
+  .capt { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 22px; padding: 28px 20px; text-align: center; color: var(--muted); }
+  .skel { height: 260px; border-radius: 22px; background: linear-gradient(90deg, #EEF0F8 0%, #F7F8FC 50%, #EEF0F8 100%); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
+  @keyframes sk { to { background-position: -200% 0; } }
+
+  /* 인포그래픽 */
+  .infog { list-style: none; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: 34px 28px 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .step { --c: var(--blue); --cs: var(--blue-s); --cd: var(--blue-d); position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; }
+  .step.lime { --c: var(--lime); --cs: var(--lime-s); --cd: var(--lime-d); }
+  .step.pink { --c: var(--pink); --cs: var(--pink-s); --cd: var(--pink-d); }
+  .step .orb { position: relative; width: 92px; height: 92px; border-radius: 50%; background: var(--cs); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .step .orb .in { width: 64px; height: 64px; border-radius: 50%; background: var(--c); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+  .step.lime .orb .in, .step.pink .orb .in { color: var(--ink); }
+  .step .orb .no { position: absolute; top: -4px; right: -4px; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; color: var(--cd); border: 2px solid var(--cs); font-family: var(--f-head); font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .step:not(:last-child)::after { content: ""; position: absolute; top: 45px; left: calc(50% + 58px); width: calc(100% - 116px + 16px); border-top: 3px dotted #C9CEE3; }
+  .step:not(:last-child)::before { content: ""; position: absolute; top: 39px; right: -9px; width: 0; height: 0; border-left: 9px solid #C9CEE3; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  .step h3 { font-family: var(--f-head); font-weight: 400; font-size: 22px; }
+  .step p { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 26ch; }
+  .step .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+  .step .tags span { font-size: 12px; font-weight: 700; background: var(--cs); color: var(--cd); border-radius: 99px; padding: 2px 11px; }
+  @media (max-width: 700px) {
+    .infog { grid-template-columns: 1fr; gap: 26px; padding: 26px 20px; }
+    .step { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; text-align: left; align-items: start; justify-items: start; padding: 0; }
+    .step .orb { grid-row: 1 / span 4; width: 76px; height: 76px; margin: 0; }
+    .step .orb .in { width: 54px; height: 54px; }
+    .step .orb .in svg { width: 26px; height: 26px; }
+    .step p { max-width: none; }
+    .step .tags { justify-content: flex-start; margin-top: 4px; }
+    .step:not(:last-child)::before { display: none; }
+    .step:not(:last-child)::after { top: 84px; left: 37px; width: 0; height: calc(100% - 54px + 26px - 30px); border-top: 0; border-left: 3px dotted #C9CEE3; }
+  }
+
+  /* 프로그램 상세 */
+  .back { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; padding-block: 8px 12px; font-weight: 500; color: var(--muted); }
+  .detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr); gap: 28px; align-items: start; }
+  .mapply { display: none; }
+  @media (max-width: 960px) { .detail { grid-template-columns: 1fr; } .mapply { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; } .mapply .btn { width: 100%; } .mapply small { color: var(--muted); font-size: 12.5px; text-align: center; } }
+  .detail h1 { font-family: var(--f-head); font-weight: 400; font-size: clamp(28px, 4.5vw, 38px); letter-spacing: -0.01em; margin: 12px 0 12px; }
+  .detail .cover { border-radius: 24px; height: 170px; margin-bottom: 20px; }
+  .detail .cover.img { height: clamp(180px, 34vw, 300px); }
+  .detail .desc { white-space: pre-wrap; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-block: 18px; }
+  .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+  .facts b { display: block; color: var(--ink); font-size: 15px; margin-top: 2px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+  .box h3 { font-size: 16px; margin-bottom: 8px; }
+  .box ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; display: flex; flex-direction: column; gap: 4px; }
+  .recbox { background: var(--sky-s); border-radius: 20px; padding: 18px 20px; margin-top: 14px; }
+  .recbox h3 { font-size: 15px; margin-bottom: 4px; }
+  .recbox p { font-size: 14px; }
+  .apply { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 84px); display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+  .apply .btn { width: 100%; }
+  .apply small { color: var(--muted); font-size: 12.5px; text-align: center; }
+  .notice { border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; }
+  .notice.warn { background: var(--sun-s); } .notice.ok { background: var(--lime-s); } .notice.info { background: var(--sky-s); }
+  .note2 { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .partner { color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+
+  /* 준비 중 화면 */
+  .gatebox { max-width: 520px; margin: 48px auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 34px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .gatebox h2 { font-family: var(--f-head); font-weight: 400; font-size: 26px; }
+  .gatebox p { color: var(--muted); }
+  .gatebox .acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+  footer { margin-top: 56px; padding: 24px 0 8px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  footer b { font-family: var(--f-head); font-weight: 400; font-size: 20px; color: var(--blue); }
+  footer a { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .pcard, .btn, .track { transition: none; } .pcard:hover, .btn:hover { transform: none; } .skel { animation: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>유스-잇</h1>
-  <p>학교 밖 청소년을 위한 커뮤니티를<br>준비하고 있어요.</p>
-  <div class="card">
-    <b>지금 참여할 수 있는 프로그램</b>
-    <p>한끗루틴에서 새 루틴을 모집하고 있어요.</p>
-    <a class="btn" href="/routine/">한끗루틴 바로가기 →</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#home" aria-label="유스-잇 홈"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></b><span>유스<i>-</i>잇</span></a>
+    <nav class="nav" aria-label="주 메뉴" id="nav"></nav>
+    <span class="sp"></span>
+    <a class="btn sm ghost" href="/routine/">한끗루틴 가기</a>
   </div>
+</header>
+
+<main class="content">
+  <!-- 홈 -->
+  <section class="view" id="v-home">
+    <div class="sec">
+      <h1 class="tagline">학교 밖 청소년을 <em>잇고</em><br>나답게 성장하는 커뮤니티</h1>
+      <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="활동 소개">
+        <div class="track" id="track"></div>
+        <div class="sctl">
+          <button class="sbtn" type="button" data-sl="-1" aria-label="이전 소개">‹</button>
+          <div class="dots" id="sdots"></div>
+          <button class="sbtn" type="button" data-sl="1" aria-label="다음 소개">›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><div><h2>지금 함께할 수 있어요</h2></div></div>
+      <div class="cards" id="home-cards"></div>
+      <div class="moreprog"><a class="btn ghost" href="#programs">프로그램 더 보기 ›</a></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><div><h2>활동하면 자동으로 기록돼요</h2><p>따로 적지 않아도 인증과 출석이 나의 활동에 쌓여요.</p></div></div>
+      <ol class="infog">
+        <li class="step"><div class="orb"><span class="in"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6"/></svg></span><span class="no">1</span></div>
+          <h3>함께해요</h3><p>마음에 드는 프로그램에 신청해요.</p>
+          <div class="tags"><span>신청하기</span><span>학교 밖 확인은 한 번만</span></div></li>
+        <li class="step lime"><div class="orb"><span class="in"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span class="no">2</span></div>
+          <h3>활동해요</h3><p>인증하고 모임에 나가면 자동으로 기록돼요.</p>
+          <div class="tags"><span>인증</span><span>출석</span><span>자동 기록</span></div></li>
+        <li class="step pink"><div class="orb"><span class="in"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg></span><span class="no">3</span></div>
+          <h3>기록이 남아요</h3><p>활동하면 나다움 포인트가 쌓이고, 모은 포인트는 상품으로 바꿀 수 있어요.</p>
+          <div class="tags"><span>나다움 포인트</span><span>활동 기록</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 프로그램 목록 -->
+  <section class="view" id="v-programs" hidden>
+    <div class="sec">
+      <div class="sec-head">
+        <div><h2>프로그램</h2><p>한끗루틴, [ ]소모임, TMI 프로젝트까지. 학교 밖 청소년을 위한 활동을 한곳에서 찾아보세요.</p></div>
+      </div>
+      <div class="tabs" id="kind-tabs" role="group" aria-label="종류 고르기" style="margin-bottom:24px">
+        <button class="tab" type="button" data-kind="all" aria-pressed="true">전체</button>
+        <button class="tab" type="button" data-kind="한끗루틴" aria-pressed="false">한끗루틴</button>
+        <button class="tab" type="button" data-kind="[ ]소모임" aria-pressed="false">[ ]소모임</button>
+        <button class="tab" type="button" data-kind="TMI 프로젝트" aria-pressed="false">TMI 프로젝트</button>
+      </div>
+      <div class="cards" id="prog-cards"></div>
+      <div class="empty" id="prog-empty" hidden></div>
+    </div>
+  </section>
+
+  <!-- 프로그램 상세 -->
+  <section class="view" id="v-program" hidden>
+    <a class="back" href="#programs">‹ 프로그램 목록</a>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <!-- 아직 준비 중인 메뉴 -->
+  <section class="view" id="v-soon" hidden><div class="gatebox" id="soon"></div></section>
+
+  <footer>
+    <div><b>유스-잇</b><br>유스보이스가 운영하는 학교 밖 청소년 커뮤니티 · Youth-it<br>우리의 약속: 이유를 묻지 않아요. 서로의 이야기를 존중해요.</div>
+    <p>문의는 <a href="/routine/">한끗루틴</a> 안의 문의하기로 남겨 주세요.</p>
+  </footer>
 </main>
+
+<script>
+(function () {
+  'use strict';
+  var SB_URL = 'https://ynqvhsffoesjzefitafv.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlucXZoc2Zmb2VzanplZml0YWZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzMjMxNDIsImV4cCI6MjA5ODg5OTE0Mn0.l16KP5amowhtrtoBaKL1M8wtcPMgUxniVcjoLC6YOIQ';
+  var ROUTINE_BASE = '/routine/';
+
+  var KINDS = [
+    { name: '한끗루틴', tag: '온라인', q: '일상 속 나만의 한 끗을 만들어 가보고 싶다면?', desc: '하루 한 번 사진과 한 줄로 인증해요. 작은 습관을 함께 쌓고, 끗짱이 댓글로 응원해요.', hash: '#작은습관 #성취 #온라인', color: 'blue', icon: 'M5 12l5 5L20 7' },
+    { name: '[ ]소모임', tag: '오프라인', q: '나와 같은 학교 밖 청소년을 만나고 싶다면?', desc: '관심사 하나로 모이는 작은 모임이에요. [ ] 안에 하고 싶은 걸 채워요. 대학생·청년 모임장이 함께해요.', hash: '#만남 #연결 #소모임', color: 'lime', icon: 'M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0' },
+    { name: 'TMI 프로젝트', tag: '오프라인', q: '나다움을 찾는 프로젝트가 궁금하다면?', desc: '좋아하는 것을 만들고 나누는 프로젝트예요. 창작과 미디어 활동, 지원금까지 함께해요.', hash: '#창작 #미디어 #지원금', color: 'pink', icon: 'M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z' }
+  ];
+  var NAV = [
+    ['home', '홈', 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
+    ['programs', '프로그램', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+    ['community', '커뮤니티', 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'],
+    ['record', '내 기록', 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6']
+  ];
+  var SOON = {
+    community: ['커뮤니티는 준비 중이에요', '같은 시간을 지나는 친구들과 이야기하고, 활동 후기를 나누는 곳이 곧 열려요.'],
+    record: ['내 기록은 준비 중이에요', '내가 한 활동과 나다움 포인트를 한곳에서 보는 화면이 곧 열려요. 지금은 한끗루틴의 내 정보에서 볼 수 있어요.']
+  };
+
+  var state = { kind: 'all', programs: null, loadError: false };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function svg(d, s) { return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function safeImg(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
+
+  /* 날짜: 한국 시간 기준 오늘 */
+  function todayKST() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
+  function dayDiff(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  function fmtDate(s) { if (!s) return ''; var p = s.split('-'); return p[0] + '.' + p[1] + '.' + p[2]; }
+  function fmtShort(s) { if (!s) return ''; var p = s.split('-'); return +p[1] + '.' + +p[2]; }
+  function fmtDT(iso) {
+    if (!iso) return '';
+    var d = new Date(Date.parse(iso) + 9 * 3600e3), w = '일월화수목금토'.charAt(d.getUTCDay());
+    var h = d.getUTCHours(), m = d.getUTCMinutes();
+    return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + w + ') ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + '시' + (m ? ' ' + m + '분' : '');
+  }
+
+  /* 한끗루틴 루틴 → 유스-잇 프로그램 카드 모양 */
+  function fromRoutine(r) {
+    var today = todayKST(), dd = null, open = false, label = '';
+    if (r.is_free) { open = true; label = '언제든 시작'; }
+    else if (r.status === 'recruit') {
+      if (r.recruit_start_date && today < r.recruit_start_date) label = fmtShort(r.recruit_start_date) + ' 모집 시작';
+      else if (r.recruit_end_date && today <= r.recruit_end_date) { open = true; dd = dayDiff(today, r.recruit_end_date); label = dd === 0 ? '오늘 마감' : '마감 D-' + dd; }
+      else label = '모집 마감';
+    } else if (r.status === 'active') label = '진행 중';
+    else label = '끝났어요';
+    var period = r.is_free ? '언제든 시작해요' : (r.start_date ? fmtDate(r.start_date) + ' ~ ' + fmtShort(r.end_date) : '');
+    return {
+      id: r.id, kind: '한끗루틴', color: 'blue', title: r.title || '루틴', emoji: r.emoji || '',
+      desc: r.description || '', period: period, how: '온라인 · 매일 인증',
+      cap: [r.people || 0, r.max_people || 0], open: open, label: label, ing: r.status === 'active',
+      cover: safeImg(r.cover_image_url), partner: r.partner_org || '', sponsor: r.sponsor_org || '',
+      pt: r.nadaeum_enabled !== false && r.cert_point_amount ? r.cert_point_amount : 0,
+      kickoff: r.kickoff_at, closing: r.closing_at, isFree: !!r.is_free,
+      recruitEnd: r.recruit_end_date, recruitStart: r.recruit_start_date, status: r.status, pinned: !!r.pinned
+    };
+  }
+  function rank(p) { return p.open ? 0 : (p.status === 'recruit' ? 1 : (p.ing ? 2 : 3)); }
+
+  function loadPrograms() {
+    return fetch(SB_URL + '/rest/v1/routines_public?select=*&status=neq.done&order=pinned.desc,created_at.desc', {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (rows) {
+      state.programs = rows.map(fromRoutine).sort(function (a, b) { return rank(a) - rank(b) || (a.recruitEnd || '9').localeCompare(b.recruitEnd || '9'); });
+      state.loadError = false;
+    }).catch(function () { state.programs = []; state.loadError = true; });
+  }
+
+  /* 메뉴 */
+  $('#nav').innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '" data-nav="' + n[0] + '">' + svg(n[2], 20) + '<span>' + n[1] + '</span></a>'; }).join('');
+
+  /* 홈 슬라이드 */
+  var slideIdx = 0, slideTimer = null, slideHover = false;
+  function renderSlider() {
+    $('#track').innerHTML = KINDS.map(function (k, i) {
+      return '<div class="slide ' + (k.color === 'blue' ? '' : k.color) + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + KINDS.length + '">' +
+        '<div class="txt"><div class="toprow"><span class="tagb">' + k.tag + '</span><span class="hash">' + esc(k.hash) + '</span></div><h2>' + esc(k.name) + '</h2><p class="q">' + esc(k.q) + '</p><p class="desc">' + esc(k.desc) + '</p>' +
+        '<a class="btn" href="#programs" data-kindgo="' + esc(k.name) + '">' + esc(k.name) + ' 프로그램 보기</a></div>' +
+        '<div class="art" aria-hidden="true"><i class="a2"></i><i class="a3"></i><i class="a1">' + svg(k.icon, 72).replace('stroke-width="2"', 'stroke-width="2.4"') + '</i></div></div>';
+    }).join('');
+    $('#sdots').innerHTML = KINDS.map(function (k, i) { return '<button type="button" data-sd="' + i + '" aria-label="' + esc(k.name) + ' 소개 보기"></button>'; }).join('');
+    goSlide(0);
+  }
+  function goSlide(i) {
+    slideIdx = (i + KINDS.length) % KINDS.length;
+    $('#track').style.transform = 'translateX(-' + (slideIdx * 100) + '%)';
+    $$('#track .slide').forEach(function (s, n) {
+      if (n === slideIdx) { s.removeAttribute('aria-hidden'); s.removeAttribute('inert'); } else { s.setAttribute('aria-hidden', 'true'); s.setAttribute('inert', ''); }
+    });
+    $$('#sdots button').forEach(function (b, n) { if (n === slideIdx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function startSlides() {
+    clearInterval(slideTimer);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    slideTimer = setInterval(function () { if (!slideHover && !$('#v-home').hidden && !document.hidden) goSlide(slideIdx + 1); }, 5000);
+  }
+  (function () {
+    var sl = $('#slider'), x0 = null;
+    sl.addEventListener('mouseenter', function () { slideHover = true; });
+    sl.addEventListener('mouseleave', function () { slideHover = false; });
+    sl.addEventListener('focusin', function () { slideHover = true; });
+    sl.addEventListener('focusout', function () { slideHover = false; });
+    sl.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; slideHover = true; }, { passive: true });
+    sl.addEventListener('touchend', function (e) { slideHover = false; if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { goSlide(slideIdx + (dx < 0 ? 1 : -1)); startSlides(); } }, { passive: true });
+  })();
+
+  /* 카드 */
+  function ptChip(p) { return p.pt ? '<span class="badge pt">인증 1회 +' + p.pt + 'p</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
+  function coverHtml(p) {
+    return '<div class="cover ' + (p.cover ? 'img ' : '') + p.color + '">' +
+      (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '<span class="sh1"></span><span class="sh2"></span>') +
+      '<span class="kindb">' + esc(p.kind) + '</span></div>';
+  }
+  function cardHtml(p) {
+    var pct = p.cap[1] ? Math.min(100, Math.round(p.cap[0] / p.cap[1] * 100)) : 0;
+    return '<a class="pcard" href="#program-' + p.id + '">' + coverHtml(p) +
+      '<div class="pbody"><div class="badges">' + ptChip(p) + '<span class="dd' + (p.ing ? ' ing' : '') + '">' + esc(p.label) + '</span></div>' +
+      '<h3>' + esc(p.title) + '</h3><p class="meta">' + esc(p.period) + ' · ' + esc(p.how) + '</p>' +
+      (p.cap[1] ? '<div class="capbar" aria-hidden="true"><div style="width:' + pct + '%"></div></div><div class="capt"><span>' + (p.ing ? '함께하는 친구 ' : '신청 ') + p.cap[0] + ' / ' + p.cap[1] + '명</span></div>' : '') +
+      '</div></a>';
+  }
+  function skeleton(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="skel" aria-hidden="true"></div>'; return h; }
+  function errorHtml() { return '<div class="empty" style="grid-column:1/-1">프로그램을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.<br><a class="btn sm ghost" style="margin-top:12px" href="' + ROUTINE_BASE + '">한끗루틴에서 보기</a></div>'; }
+
+  function renderHome() {
+    var el = $('#home-cards');
+    if (!state.programs) { el.innerHTML = skeleton(3); return; }
+    if (state.loadError) { el.innerHTML = errorHtml(); return; }
+    var list = state.programs.filter(function (p) { return p.open; });
+    if (!list.length) list = state.programs;
+    el.innerHTML = list.length ? list.slice(0, 3).map(cardHtml).join('') :
+      '<div class="empty" style="grid-column:1/-1">지금은 모집 중인 프로그램이 없어요. 곧 새로운 프로그램이 열려요.</div>';
+  }
+  function renderPrograms() {
+    $$('#kind-tabs .tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind)); });
+    var el = $('#prog-cards'), empty = $('#prog-empty');
+    if (!state.programs) { el.innerHTML = skeleton(3); empty.hidden = true; return; }
+    if (state.loadError) { el.innerHTML = errorHtml(); empty.hidden = true; return; }
+    var list = state.programs.filter(function (p) { return state.kind === 'all' || p.kind === state.kind; });
+    el.innerHTML = list.map(cardHtml).join('');
+    empty.hidden = list.length > 0;
+    if (!list.length) {
+      empty.textContent = state.kind === '[ ]소모임' ? '[ ]소모임은 곧 열려요. 조금만 기다려 주세요.' :
+        state.kind === 'TMI 프로젝트' ? 'TMI 프로젝트는 곧 열려요. 조금만 기다려 주세요.' :
+        '지금은 모집 중인 프로그램이 없어요. 곧 새로운 프로그램이 열려요.';
+    }
+  }
+
+  function applyBlock(p) {
+    var link = ROUTINE_BASE + '?routine=' + encodeURIComponent(p.id);
+    var info = '<div class="notice info">한끗루틴에서 진행하는 프로그램이에요. 신청과 인증은 한끗루틴 화면에서 해요.</div>';
+    if (p.open) return info + '<a class="btn" href="' + link + '">한끗루틴에서 신청하기 ↗</a><small>처음이라면 한끗루틴에서 가입한 뒤 신청할 수 있어요</small>';
+    if (p.status === 'recruit' && p.recruitStart && todayKST() < p.recruitStart) return info + '<div class="notice warn">' + esc(fmtDate(p.recruitStart)) + '부터 신청할 수 있어요.</div><a class="btn ghost" href="' + link + '">한끗루틴에서 미리 보기 ↗</a>';
+    return info + '<div class="notice warn">' + (p.ing ? '지금 진행 중이라 새로 신청할 수 없어요.' : '모집이 끝났어요.') + ' 다음 프로그램을 기다려 주세요.</div><a class="btn ghost" href="' + link + '">한끗루틴에서 보기 ↗</a>';
+  }
+  function renderDetail(id) {
+    var el = $('#detail');
+    if (!state.programs) { el.innerHTML = '<div class="skel" style="height:320px"></div>'; return; }
+    var p = state.programs.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!p) {
+      el.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (state.loadError ? '프로그램을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.' : '이 프로그램은 지금 볼 수 없어요. 모집이 끝났거나 공개되지 않은 프로그램이에요.') +
+        '<br><a class="btn sm ghost" style="margin-top:12px" href="#programs">프로그램 목록 보기</a></div>';
+      return;
+    }
+    document.title = p.title + ' · 유스-잇';
+    var facts = '<div>기간<b>' + esc(p.period || '-') + '</b></div><div>방식<b>' + esc(p.how) + '</b></div>' +
+      (p.cap[1] ? '<div>' + (p.ing ? '함께하는 친구' : '신청 현황') + '<b>' + p.cap[0] + ' / ' + p.cap[1] + '명</b></div>' : '') +
+      (!p.isFree && p.recruitEnd ? '<div>신청 마감<b>' + esc(fmtDate(p.recruitEnd)) + (p.open ? ' (' + esc(p.label.replace('마감 ', '')) + ')' : '') + '</b></div>' : '');
+    var meets = [];
+    if (p.kickoff) meets.push('<li>시작 모임(OT) · ' + esc(fmtDT(p.kickoff)) + ' · 온라인</li>');
+    if (p.closing) meets.push('<li>마무리 공유회 · ' + esc(fmtDT(p.closing)) + ' · 온라인</li>');
+    var org = [p.partner ? '함께하는 곳 ' + p.partner : '', p.sponsor ? '후원 ' + p.sponsor : ''].filter(Boolean).join(' · ');
+    el.innerHTML =
+      '<div>' + coverHtml(p) + ptChip(p) + '<h1>' + esc(p.title) + '</h1><p class="desc">' + esc(p.desc) + '</p>' +
+      (org ? '<p class="partner">' + esc(org) + '</p>' : '') +
+      '<div class="facts">' + facts + '</div>' +
+      '<div class="mapply">' + applyBlock(p).replace(/<div class="notice info">[^<]*<\/div>/, '') + '</div>' +
+      '<div class="box"><h3>이렇게 진행해요</h3><ul><li>하루 한 번 사진과 한 줄로 인증해요</li><li>함께하는 친구들의 인증을 보고 응원할 수 있어요</li><li>끗짱이 댓글로 응원해요</li>' + meets.join('') + '</ul></div>' +
+      '<div class="recbox"><h3>이 프로그램에서 남는 기록</h3><p>인증 일수와 완주 여부가 나의 활동 기록으로 남아요.</p></div>' +
+      '<div class="box" style="margin-top:14px"><h3>받을 수 있는 포인트</h3>' +
+      (p.pt ? '<ul><li>인증 1회 +' + p.pt + 'p</li></ul><p class="note2" style="margin-top:8px">모은 나다움 포인트는 한끗루틴 상점에서 상품으로 바꿀 수 있어요.</p>' : '<p class="note2">이 프로그램은 포인트 대신 활동 기록으로 남아요.</p>') +
+      '</div></div>' +
+      '<aside class="box apply">' + applyBlock(p) + '</aside>';
+  }
+
+  function renderSoon(key) {
+    var s = SOON[key];
+    $('#soon').innerHTML = '<h2>' + esc(s[0]) + '</h2><p>' + esc(s[1]) + '</p><div class="acts"><a class="btn" href="#programs">프로그램 둘러보기</a><a class="btn ghost" href="' + ROUTINE_BASE + '">한끗루틴 가기</a></div>';
+  }
+
+  /* 화면 전환: #home, #programs, #program-ID, #community, #record */
+  function route() {
+    var h = (location.hash || '#home').slice(1), view = 'home', arg = null;
+    if (h === 'programs') view = 'programs';
+    else if (/^program-\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
+    else if (h === 'community' || h === 'record') { view = 'soon'; arg = h; }
+    $$('.view').forEach(function (v) { v.hidden = v.id !== 'v-' + view; });
+    var navKey = view === 'program' ? 'programs' : view === 'soon' ? arg : view;
+    $$('#nav a').forEach(function (a) { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (view !== 'program') document.title = '유스-잇 · 학교 밖 청소년 커뮤니티';
+    if (view === 'home') renderHome();
+    else if (view === 'programs') renderPrograms();
+    else if (view === 'program') renderDetail(arg);
+    else renderSoon(arg);
+  }
+  var lastHash = null;
+  window.addEventListener('hashchange', function () { route(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-kind],[data-kindgo],[data-sl],[data-sd]');
+    if (!t) return;
+    if (t.dataset.kind) { state.kind = t.dataset.kind; renderPrograms(); }
+    else if (t.dataset.kindgo) { state.kind = t.dataset.kindgo; if (location.hash === '#programs') renderPrograms(); }
+    else if (t.dataset.sl) { goSlide(slideIdx + Number(t.dataset.sl)); startSlides(); }
+    else if (t.dataset.sd) { goSlide(Number(t.dataset.sd)); startSlides(); }
+  });
+
+  renderSlider();
+  startSlides();
+  route();
+  lastHash = location.hash;
+  loadPrograms().then(route);
+})();
+</script>
 </body>
 </html>
