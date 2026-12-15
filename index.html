@@ -117,6 +117,9 @@
   .pcard:hover { transform: translateY(-3px); }
   .cover { --c: var(--blue); --cs: var(--blue-s); --cd: var(--blue-d); height: 96px; position: relative; overflow: hidden; background: var(--cs); }
   .cover.img { height: 150px; }
+  .cover.lime { --c: var(--lime); --cs: var(--lime-s); --cd: var(--lime-d); }
+  .cover.pink { --c: var(--pink); --cs: var(--pink-s); --cd: var(--pink-d); }
+  .pcard.lime .rc-cover { background: var(--lime-s); }
   .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .cover .sh1 { position: absolute; width: 130px; height: 130px; border-radius: 50%; right: -30px; top: -44px; background: var(--c); opacity: .85; }
   .cover .sh2 { position: absolute; width: 60px; height: 60px; border-radius: 50%; left: 40%; bottom: -26px; background: var(--c); opacity: .35; }
@@ -208,6 +211,8 @@
   .recbox p { font-size: 14px; }
   .apply { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 84px); display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
   .apply .btn { width: 100%; }
+  .gnote { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; }
+  .gnote textarea { font: inherit; font-weight: 400; border: 1px solid var(--line, #E6E9F4); border-radius: 12px; padding: 10px 12px; resize: vertical; }
   .apply small { color: var(--muted); font-size: 12.5px; text-align: center; }
   .notice { border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; }
   .notice.warn { background: var(--sun-s); } .notice.ok { background: var(--lime-s); } .notice.info { background: var(--sky-s); }
@@ -439,7 +444,7 @@
     record: ['내 기록은 준비 중이에요', '내가 한 활동과 나다움 포인트를 한곳에서 보는 화면이 곧 열려요. 지금은 한끗루틴의 내 정보에서 볼 수 있어요.']
   };
 
-  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '' };
+  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {} };
 
   /* 로그인: 한끗루틴(/routine/)과 같은 주소·같은 저장 키라서 로그인 상태가 자동으로 함께 쓰임 */
   var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {
@@ -511,16 +516,41 @@ var REGION_DATA = {
       group: r.status === 'active' && !r.is_free ? 'run' : 'open'
     };
   }
+  /* 소모임(gatherings_public) → 같은 카드 모양 (2026-12-15, 유스잇 3-2) */
+  function fromGathering(g) {
+    var today = todayKST(), dd = null, open = false, label = '';
+    if (g.status === 'recruit') {
+      if (g.recruit_start_date && today < g.recruit_start_date) label = fmtShort(g.recruit_start_date) + ' 모집 시작';
+      else if (!g.recruit_end_date || today <= g.recruit_end_date) { open = true; if (g.recruit_end_date) { dd = dayDiff(today, g.recruit_end_date); label = dd === 0 ? '오늘 마감' : '마감 D-' + dd; } else label = '모집 중'; }
+      else label = '모집 마감';
+    } else if (g.status === 'active') label = '진행 중';
+    else label = '끝났어요';
+    return {
+      id: 'g' + g.id, gid: g.id, isGathering: true, kind: '[ ]소모임', kindLabel: '소모임', color: 'lime', title: g.title || '소모임', emoji: g.emoji || '🎲',
+      desc: g.description || '', period: g.start_date ? fmtDate(g.start_date) + (g.end_date ? ' ~ ' + fmtShort(g.end_date) : '') : '',
+      how: '오프라인' + (g.place ? ' · ' + g.place : ''), place: g.place || '',
+      cap: [g.people || 0, g.max_people || 0], open: open, label: label, ing: g.status === 'active',
+      cover: safeImg(g.cover_image_url), partner: '', sponsor: '', pt: g.attend_points || 0, ptUnit: '출석',
+      isFree: false, recruitEnd: g.recruit_end_date, recruitStart: g.recruit_start_date, status: g.status, pinned: false,
+      startDate: g.start_date, endDate: g.end_date, leader: g.leader_name || '', leaderLabel: '모임장',
+      sessionCount: g.session_count || 0, nextSession: g.next_session_at || null,
+      group: g.status === 'active' ? 'run' : 'open'
+    };
+  }
   function rank(p) { return p.open ? 0 : (p.status === 'recruit' ? 1 : (p.ing ? 2 : 3)); }
 
+  function getJSON(path) {
+    return fetch(SB_URL + '/rest/v1/' + path, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
+  }
   function loadPrograms() {
-    return fetch(SB_URL + '/rest/v1/routines_public?select=*&status=neq.done&order=pinned.desc,created_at.desc', {
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
-    }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    }).then(function (rows) {
-      state.programs = rows.map(fromRoutine).sort(function (a, b) { return rank(a) - rank(b) || (a.recruitEnd || '9').localeCompare(b.recruitEnd || '9'); });
+    // 소모임 표가 아직 없거나 오류여도 한끗루틴 목록은 보이게(소모임만 빈 목록)
+    return Promise.all([
+      getJSON('routines_public?select=*&status=neq.done&order=pinned.desc,created_at.desc'),
+      getJSON('gatherings_public?select=*&status=neq.done&order=created_at.desc').catch(function () { return []; })
+    ]).then(function (r) {
+      state.programs = r[0].map(fromRoutine).concat(r[1].map(fromGathering))
+        .sort(function (a, b) { return rank(a) - rank(b) || (a.recruitEnd || '9').localeCompare(b.recruitEnd || '9'); });
       state.loadError = false;
     }).catch(function () { state.programs = []; state.loadError = true; });
   }
@@ -564,11 +594,11 @@ var REGION_DATA = {
   })();
 
   /* 카드 */
-  function ptChip(p) { return p.pt ? '<span class="badge pt">인증 1회 +' + p.pt + 'p</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
+  function ptChip(p) { return p.pt ? '<span class="badge pt">' + (p.ptUnit || '인증') + ' 1회 +' + p.pt + 'p</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
   function coverHtml(p) {
     return '<div class="cover ' + (p.cover ? 'img ' : '') + p.color + '">' +
       (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '<span class="sh1"></span><span class="sh2"></span>') +
-      '<span class="kindb">' + esc(p.kind) + '</span></div>';
+      '<span class="kindb">' + esc(p.kindLabel || p.kind) + '</span></div>';
   }
   var HEART = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
   function hostName(p) { return p.sponsor || '유스보이스'; }
@@ -578,7 +608,7 @@ var REGION_DATA = {
     if (p.sponsor) return '<span class="hlogo" style="' + box + 'border:0;background:' + p.sponsorColor + '1f"><svg viewBox="0 0 24 24" width="' + Math.round(size * .5) + '" height="' + Math.round(size * .5) + '" aria-hidden="true"><path d="' + HEART + '" fill="' + p.sponsorColor + '"/></svg></span>';
     return '<span class="hlogo" style="' + box + '"><img src="' + ROUTINE_BASE + 'logo-yv-symbol.png" alt="" style="width:78%;height:78%"></span>';
   }
-  function leaderHtml(p) { return p.leader ? '<div class="subline"><span class="kkchip">끗짱</span><span class="kkname">' + esc(p.leader) + '</span></div>' : ''; }
+  function leaderHtml(p) { return p.leader ? '<div class="subline"><span class="kkchip">' + esc(p.leaderLabel || '끗짱') + '</span><span class="kkname">' + esc(p.leader) + '</span></div>' : ''; }
   function partnerHtml(p) { return p.partner && p.partner !== hostName(p) ? '<div class="subline">💗 ' + esc(p.partner) + '</div>' : ''; }
   function ddText(p) {
     var t = todayKST();
@@ -605,13 +635,14 @@ var REGION_DATA = {
     return '';
   }
   function cardHtml(p) {
-    return '<a class="pcard" href="#program-' + p.id + '">' +
+    return '<a class="pcard' + (p.isGathering ? ' lime' : '') + '" href="#program-' + p.id + '">' +
       '<div class="rc-cover">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' + (p.emoji ? '<span class="emo">' + esc(p.emoji) + '</span>' : '') : '<span class="noimg">' + esc(p.emoji || '🌱') + '</span>') +
-      '<span class="kindb">' + esc(p.kind) + '</span><span class="ppl">👤 ' + p.cap[0] + '명</span></div>' +
+      '<span class="kindb">' + esc(p.kindLabel || p.kind) + '</span><span class="ppl">👤 ' + p.cap[0] + '명</span></div>' +
       '<div class="pbody"><div class="host">' + hostLogo(p, 24) + '<span>' + esc(hostName(p)) + '</span></div>' +
       '<h3>' + esc(p.title) + '</h3>' + partnerHtml(p) + leaderHtml(p) +
       '<div class="prow"><span>' + esc(p.period) + '</span>' + ddText(p) + '</div>' +
       (p.group === 'open' && p.kickoff ? '<div class="otline">💻 OT ' + esc(fmtDT(p.kickoff)) + '</div>' : '') +
+      (p.isGathering && p.nextSession ? '<div class="otline">📍 다음 모임 ' + esc(fmtDT(p.nextSession)) + '</div>' : '') +
       bottomHtml(p) + '</div></a>';
   }
   function skeleton(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="skel" aria-hidden="true"></div>'; return h; }
@@ -633,7 +664,7 @@ var REGION_DATA = {
     empty.hidden = true; el.className = '';
     if (!state.programs) { el.className = 'cards'; el.innerHTML = skeleton(3); return; }
     if (state.loadError) { el.className = 'cards'; el.innerHTML = errorHtml(); return; }
-    if (state.kind === '[ ]소모임' || state.kind === 'TMI 프로젝트') {
+    if (state.kind === 'TMI 프로젝트') {
       el.innerHTML = ''; empty.hidden = false;
       empty.textContent = state.kind + (state.kind === 'TMI 프로젝트' ? '는' : '은') + ' 준비 중이에요. 조금만 기다려 주세요.';
       return;
@@ -651,6 +682,57 @@ var REGION_DATA = {
     if (p.status === 'recruit' && p.recruitStart && todayKST() < p.recruitStart) return info + '<div class="notice warn">' + esc(fmtDate(p.recruitStart)) + '부터 신청할 수 있어요.</div><a class="btn ghost" href="' + link + '">한끗루틴에서 미리 보기 ↗</a>';
     return info + '<div class="notice warn">' + (p.ing ? '지금 진행 중이라 새로 신청할 수 없어요.' : '모집이 끝났어요.') + ' 다음 프로그램을 기다려 주세요.</div><a class="btn ghost" href="' + link + '">한끗루틴에서 보기 ↗</a>';
   }
+  /* 소모임 신청 칸 — 로그인·청소년·학교 밖 확인·내 신청 상태에 따라 */
+  function gApplyBlock(p) {
+    var info = '<div class="notice info">오프라인 소모임이에요. 신청하면 모임장이 확인하고 참여를 확정해요.</div>';
+    var mine = state.gMine[p.gid];
+    if (!state.authReady) return info + '<div class="skel" style="height:48px"></div>';
+    if (mine && mine.status === 'approved') return '<div class="notice ok">🎉 참여가 확정됐어요! 모임 날짜에 만나요.</div>';
+    if (mine && mine.status === 'pending') return '<div class="notice warn">신청했어요. 모임장이 확인하고 있어요.</div><button class="btn ghost" type="button" data-gcancel="' + p.gid + '">신청 취소</button><p class="fmsg" data-gmsg role="status"></p>';
+    if (mine && mine.status === 'rejected') return '<div class="notice warn">이번 모임에는 함께하지 못하게 됐어요.' + (mine.reject_reason ? '<br>' + esc(mine.reject_reason) : '') + ' 다음 모임에서 만나요.</div>';
+    if (!p.open) {
+      if (p.status === 'recruit' && p.recruitStart && todayKST() < p.recruitStart) return info + '<div class="notice warn">' + esc(fmtDate(p.recruitStart)) + '부터 신청할 수 있어요.</div>';
+      return info + '<div class="notice warn">' + (p.ing ? '지금 진행 중이라 새로 신청할 수 없어요.' : '모집이 끝났어요.') + ' 다음 모임을 기다려 주세요.</div>';
+    }
+    if (p.cap[1] && p.cap[0] >= p.cap[1]) return info + '<div class="notice warn">정원이 모두 찼어요.</div>';
+    if (!state.user) return info + '<a class="btn" href="#login" data-ret="#program-' + p.id + '">로그인하고 신청하기</a><small>처음이라면 <a href="#signup" style="text-decoration:underline">가입</a>한 뒤 신청할 수 있어요</small>';
+    var pr = state.profile || {};
+    if (pr.role !== 'youth') return info + '<div class="notice warn">소모임은 청소년 회원만 신청할 수 있어요.</div>';
+    if (pr.school_status !== 'out_of_school' && pr.school_status !== 'alternative') return info + '<div class="notice warn">유스-잇 소모임은 학교 밖 청소년을 위한 모임이에요.</div>';
+    if (pr.verify_status !== 'approved') {
+      if (pr.verify_status === 'pending') return info + '<div class="notice warn">학교 밖 확인 서류를 운영진이 살펴보고 있어요. 확인되면 바로 신청할 수 있어요.</div>';
+      return info + '<div class="notice warn">처음 신청할 때 학교 밖 확인 서류를 한 번 내야 해요.' + (pr.verify_status === 'rejected' ? ' (지난 서류가 반려됐어요)' : '') + '</div><a class="btn" href="' + ROUTINE_BASE + '?tab=my">한끗루틴에서 서류 내기 ↗</a><small>확인되면 다음부터는 서류 없이 신청해요</small>';
+    }
+    return info + '<label class="gnote">모임장에게 한마디 <span class="note2">(선택)</span><textarea maxlength="300" rows="3" placeholder="이 모임에 오고 싶은 이유, 하고 싶은 것 등을 적어 주세요"></textarea></label>' +
+      '<button class="btn" type="button" data-gapply="' + p.gid + '">신청하기</button><p class="fmsg" data-gmsg role="status"></p>';
+  }
+  function loadGatherExtra(p) {
+    var gid = p.gid, jobs = [];
+    if (!state.gSessions[gid]) jobs.push(getJSON('gathering_sessions?select=session_at,memo&gathering_id=eq.' + gid + '&order=session_at').then(function (r) { state.gSessions[gid] = r; }).catch(function () { state.gSessions[gid] = []; }));
+    if (state.user && !(gid in state.gMine)) jobs.push(sb.from('gathering_members').select('status,reject_reason').eq('gathering_id', gid).eq('user_id', state.user.id).maybeSingle().then(function (r) { state.gMine[gid] = r.data || null; }));
+    return jobs.length ? Promise.all(jobs).then(function () { return true; }) : Promise.resolve(false);
+  }
+  function renderGatherDetail(p) {
+    var el = $('#detail');
+    document.title = p.title + ' · 유스-잇';
+    var ss = state.gSessions[p.gid];
+    var facts = '<div>기간<b>' + esc(p.period || '-') + '</b></div><div>장소<b>' + esc(p.place || '추후 안내') + '</b></div>' +
+      (p.cap[1] ? '<div>' + (p.ing ? '함께하는 친구' : '신청 현황') + '<b>' + p.cap[0] + ' / ' + p.cap[1] + '명</b></div>' : '') +
+      (p.recruitEnd ? '<div>신청 마감<b>' + esc(fmtDate(p.recruitEnd)) + (p.open && p.label ? ' (' + esc(p.label.replace('마감 ', '')) + ')' : '') + '</b></div>' : '');
+    var sess = !ss ? '<div class="skel" style="height:60px"></div>' : ss.length ? '<ul>' + ss.map(function (x, i) { return '<li>' + (i + 1) + '회 · ' + esc(fmtDT(x.session_at)) + (x.memo ? ' · ' + esc(x.memo) : '') + '</li>'; }).join('') + '</ul>' : '<p class="note2">모임 날짜는 곧 안내할게요.</p>';
+    el.innerHTML =
+      '<div>' + coverHtml(p) + ptChip(p) + '<h1>' + esc(p.emoji ? p.emoji + ' ' : '') + esc(p.title) + '</h1><p class="desc">' + esc(p.desc) + '</p>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">' + leaderHtml(p) + '</div>' +
+      '<div class="facts">' + facts + '</div>' +
+      '<div class="mapply">' + gApplyBlock(p).replace(/<div class="notice info">[^<]*<\/div>/, '') + '</div>' +
+      '<div class="box"><h3>모임 날짜</h3>' + sess + '</div>' +
+      '<div class="box" style="margin-top:14px"><h3>이렇게 진행해요</h3><ul><li>관심사가 같은 학교 밖 청소년이 오프라인으로 만나요</li><li>대학생·청년 모임장이 함께해요</li><li>신청하면 모임장이 확인하고 참여를 확정해요</li><li>모임에 오면 모임장이 출석을 체크해요</li></ul></div>' +
+      '<div class="recbox"><h3>이 프로그램에서 남는 기록</h3><p>참여한 모임 날짜와 출석 횟수가 나의 활동 기록으로 남아요.</p></div>' +
+      '<div class="box" style="margin-top:14px"><h3>받을 수 있는 포인트</h3>' +
+      (p.pt ? '<ul><li>출석 1회 +' + p.pt + 'p</li></ul><p class="note2" style="margin-top:8px">모은 나다움 포인트는 한끗루틴 상점에서 상품으로 바꿀 수 있어요.</p>' : '<p class="note2">이 모임은 포인트 대신 활동 기록으로 남아요.</p>') +
+      '</div></div>' +
+      '<aside class="box apply">' + gApplyBlock(p) + '</aside>';
+  }
   function renderDetail(id) {
     var el = $('#detail');
     if (!state.programs) { el.innerHTML = '<div class="skel" style="height:320px"></div>'; return; }
@@ -658,6 +740,11 @@ var REGION_DATA = {
     if (!p) {
       el.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (state.loadError ? '프로그램을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.' : '이 프로그램은 지금 볼 수 없어요. 모집이 끝났거나 공개되지 않은 프로그램이에요.') +
         '<br><a class="btn sm ghost" style="margin-top:12px" href="#programs">프로그램 목록 보기</a></div>';
+      return;
+    }
+    if (p.isGathering) {
+      renderGatherDetail(p);
+      loadGatherExtra(p).then(function (changed) { if (changed && location.hash === '#program-' + p.id) renderGatherDetail(p); });
       return;
     }
     document.title = p.title + ' · 유스-잇';
@@ -708,6 +795,7 @@ var REGION_DATA = {
     var uid = session && session.user ? session.user.id : null;
     var changed = uid !== (state.user && state.user.id);
     state.user = session ? session.user : null;
+    if (changed) state.gMine = {};
     if (!changed && state.authReady) return Promise.resolve();
     return loadProfile().then(function () { state.authReady = true; renderTools(); route(); });
   }
@@ -843,7 +931,7 @@ var REGION_DATA = {
   function route() {
     var h = (location.hash || '#home').slice(1), view = 'home', arg = null;
     if (h === 'programs') view = 'programs';
-    else if (/^program-\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
+    else if (/^program-g?\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
     else if (h === 'community' || h === 'record') { view = 'soon'; arg = h; }
     else if (h === 'login' || h === 'signup') { view = 'login'; arg = h; }
     else if (h === 'welcome' || h === 'profile') {
@@ -874,6 +962,27 @@ var REGION_DATA = {
     if (e.target.closest('[data-logout]')) { closeMenu(); sb.auth.signOut().then(function () { location.hash = '#home'; }); return; }
     if (e.target.closest('[data-kakao]')) { kakaoLogin(); return; }
     if (e.target.closest('#btn-policy')) { e.preventDefault(); openPolicy(); return; }
+    var rt = e.target.closest('[data-ret]'); if (rt) state.returnTo = rt.dataset.ret;
+    var ga = e.target.closest('[data-gapply]');
+    if (ga) {
+      var gid = Number(ga.dataset.gapply), wrap = ga.parentNode, ta = wrap.querySelector('textarea'), msg = wrap.querySelector('[data-gmsg]');
+      ga.disabled = true; if (msg) { msg.textContent = '신청하는 중...'; msg.classList.add('ok'); }
+      sb.from('gathering_members').insert({ gathering_id: gid, user_id: state.user.id, note: ta && ta.value.trim() ? ta.value.trim() : null }).then(function (res) {
+        if (res.error) { ga.disabled = false; if (msg) { msg.classList.remove('ok'); msg.textContent = /duplicate|unique/i.test(res.error.message) ? '이미 신청했어요.' : '신청하지 못했어요: ' + res.error.message; } return; }
+        state.gMine[gid] = { status: 'pending' }; route();
+      });
+      return;
+    }
+    var gc = e.target.closest('[data-gcancel]');
+    if (gc) {
+      if (!confirm('신청을 취소할까요?')) return;
+      var cid = Number(gc.dataset.gcancel);
+      sb.from('gathering_members').delete().eq('gathering_id', cid).eq('user_id', state.user.id).eq('status', 'pending').then(function (res) {
+        if (res.error) { alert('취소하지 못했어요: ' + res.error.message); return; }
+        state.gMine[cid] = null; route();
+      });
+      return;
+    }
     var t = e.target.closest('[data-kind],[data-kindgo],[data-sl],[data-sd]');
     if (!t) return;
     if (t.dataset.kind) { state.kind = t.dataset.kind; renderPrograms(); }
@@ -895,7 +1004,7 @@ var REGION_DATA = {
   if (sb) {
     sb.auth.getSession().then(function (res) { return onSession(res.data && res.data.session); });
     sb.auth.onAuthStateChange(function (event, session) {
-      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; renderTools(); route(); }
+      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; state.gMine = {}; renderTools(); route(); }
       else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') onSession(session);
     });
   } else { state.authReady = true; renderTools(); }
