@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>유스잇 · 학교 밖 청소년 커뮤니티</title>
-<meta name="description" content="학교 밖 청소년을 잇고 나답게 성장하는 커뮤니티, 유스잇. 한끗루틴, [ ]소모임, TMI 프로젝트를 한곳에서 찾아보세요.">
+<title>유스-잇 · 학교 밖 청소년 커뮤니티</title>
+<meta name="description" content="학교 밖 청소년을 잇고 나답게 성장하는 커뮤니티, 유스-잇. 한끗루틴, [ ]소모임, TMI 프로젝트를 한곳에서 찾아보세요.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F5F7FD">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='12' y1='50' x2='88' y2='50'%3E%3Cstop offset='0' stop-color='%235B66EA'/%3E%3Cstop offset='1' stop-color='%23F2457E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%23fff'/%3E%3Cpath d='M50 50 C40 34 12 30 12 50 C12 70 40 66 50 50 C60 34 88 30 88 50 C88 70 60 66 50 50 Z' fill='none' stroke='url(%23g)' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='50' r='8.5' fill='%238CC63F' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-  /* 유스잇 1단계: 홈 · 프로그램 목록 · 프로그램 상세 (로그인 없이 보기)
+  /* 유스-잇 1단계: 홈 · 프로그램 목록 · 프로그램 상세 (로그인 없이 보기)
      색: 로고 파랑·핑크·연두 파스텔. 컴퓨터는 위쪽 가로 메뉴, 좁은 화면은 아래 탭 바 */
   :root {
     color-scheme: light;
@@ -379,7 +379,7 @@
         <small>한끗루틴에서 쓰던 계정으로 그대로 로그인해요. <button class="linkbtn" type="button" id="btn-reset">비밀번호를 잊었어요</button></small>
       </form>
       <form class="wform" id="signup-form" novalidate hidden>
-        <h3>유스잇에 가입해요</h3>
+        <h3>유스-잇에 가입해요</h3>
         <div class="notice info">한끗루틴에서 쓰던 계정이 있다면 가입하지 않고 로그인하면 돼요. 같은 계정이에요.</div>
         <label for="su-nick">닉네임<input type="text" id="su-nick" placeholder="앱에서 쓸 이름" maxlength="20"></label>
         <label for="su-name">이름 (실명)<input type="text" id="su-name" placeholder="이름" autocomplete="name"></label>
@@ -432,7 +432,7 @@
   </section>
 
   <footer>
-    <div><b>유스잇</b><br>유스보이스가 운영하는 학교 밖 청소년 커뮤니티 · Youth-it<br>우리의 약속: 이유를 묻지 않아요. 서로의 이야기를 존중해요.</div>
+    <div><b>유스-잇</b><br>유스보이스가 운영하는 학교 밖 청소년 커뮤니티 · Youth-it<br>우리의 약속: 이유를 묻지 않아요. 서로의 이야기를 존중해요.</div>
     <p>문의는 <a href="/routine/">한끗루틴</a> 안의 문의하기로 남겨 주세요.</p>
   </footer>
 </main>
@@ -509,7 +509,7 @@ var REGION_DATA = {
     return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + w + ') ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + '시' + (m ? ' ' + m + '분' : '');
   }
 
-  /* 한끗루틴 루틴 → 유스잇 프로그램 카드 모양 */
+  /* 한끗루틴 루틴 → 유스-잇 프로그램 카드 모양 */
   function fromRoutine(r) {
     var today = todayKST(), dd = null, open = false, label = '';
     if (r.is_free) { open = true; label = '언제든 시작'; }
@@ -715,7 +715,7 @@ var REGION_DATA = {
     if (!state.user) return info + '<a class="btn" href="#login" data-ret="#program-' + p.id + '">로그인하고 신청하기</a><small>처음이라면 <a href="#signup" style="text-decoration:underline">가입</a>한 뒤 신청할 수 있어요</small>';
     var pr = state.profile || {};
     if (pr.role !== 'youth') return info + '<div class="notice warn">소모임은 청소년 회원만 신청할 수 있어요.</div>';
-    if (pr.school_status !== 'out_of_school' && pr.school_status !== 'alternative') return info + '<div class="notice warn">유스잇 소모임은 학교 밖 청소년을 위한 모임이에요.</div>';
+    if (pr.school_status !== 'out_of_school' && pr.school_status !== 'alternative') return info + '<div class="notice warn">유스-잇 소모임은 학교 밖 청소년을 위한 모임이에요.</div>';
     if (pr.verify_status !== 'approved') {
       if (pr.verify_status === 'pending') return info + '<div class="notice warn">학교 밖 확인 서류를 운영진이 살펴보고 있어요. 확인되면 바로 신청할 수 있어요.</div>';
       return info + '<div class="notice warn">처음 신청할 때 학교 밖 확인 서류를 한 번 내야 해요.' + (pr.verify_status === 'rejected' ? ' (지난 서류가 반려됐어요)' : '') + '</div><a class="btn" href="' + ROUTINE_BASE + '?tab=my">한끗루틴에서 서류 내기 ↗</a><small>확인되면 다음부터는 서류 없이 신청해요</small>';
@@ -731,7 +731,7 @@ var REGION_DATA = {
   }
   function renderGatherDetail(p) {
     var el = $('#detail');
-    document.title = p.title + ' · 유스잇';
+    document.title = p.title + ' · 유스-잇';
     var ss = state.gSessions[p.gid];
     var facts = '<div>기간<b>' + esc(p.period || '-') + '</b></div><div>장소<b>' + esc(p.place || '추후 안내') + '</b></div>' +
       (p.cap[1] ? '<div>' + (p.ing ? '함께하는 친구' : '신청 현황') + '<b>' + p.cap[0] + ' / ' + p.cap[1] + '명</b></div>' : '') +
@@ -764,7 +764,7 @@ var REGION_DATA = {
       loadGatherExtra(p).then(function (changed) { if (changed && location.hash === '#program-' + p.id) renderGatherDetail(p); });
       return;
     }
-    document.title = p.title + ' · 유스잇';
+    document.title = p.title + ' · 유스-잇';
     var facts = '<div>기간<b>' + esc(p.period || '-') + '</b></div><div>방식<b>' + esc(p.how) + '</b></div>' +
       (p.cap[1] ? '<div>' + (p.ing ? '함께하는 친구' : '신청 현황') + '<b>' + p.cap[0] + ' / ' + p.cap[1] + '명</b></div>' : '') +
       (!p.isFree && p.recruitEnd ? '<div>신청 마감<b>' + esc(fmtDate(p.recruitEnd)) + (p.open ? ' (' + esc(p.label.replace('마감 ', '')) + ')' : '') + '</b></div>' : '');
@@ -1029,7 +1029,7 @@ var REGION_DATA = {
     var navKey = view === 'program' ? 'programs' : view === 'soon' ? arg : view;
     closeMenu();
     $$('#nav a').forEach(function (a) { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (view !== 'program') document.title = '유스잇 · 학교 밖 청소년 커뮤니티';
+    if (view !== 'program') document.title = '유스-잇 · 학교 밖 청소년 커뮤니티';
     if (view === 'home') renderHome();
     else if (view === 'programs') renderPrograms();
     else if (view === 'program') renderDetail(arg);
