@@ -211,6 +211,16 @@
   .recbox p { font-size: 14px; }
   .apply { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 84px); display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
   .apply .btn { width: 100%; }
+  .mgwrap { display: flex; flex-direction: column; gap: 16px; max-width: 820px; }
+  .mg h3 { font-size: 18px; margin-bottom: 4px; } .mg h4 { font-size: 14.5px; margin: 18px 0 8px; }
+  .mgrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .mgrow .who { flex: 1 1 160px; min-width: 0; } .mgrow .who b { display: block; } .mgrow .who span { font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+  .mgsess { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 8px; }
+  .mgsess .att { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .mgsess .att label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13.5px; cursor: pointer; }
+  .mgsess .att label.on { background: var(--lime-s); border-color: var(--lime); font-weight: 700; }
+  .mgadd { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; } .mgadd input { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  .btn.xs { padding: 6px 12px; font-size: 13px; border-radius: 10px; box-shadow: none; }
   .gnote { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; }
   .gnote textarea { font: inherit; font-weight: 400; border: 1px solid var(--line, #E6E9F4); border-radius: 12px; padding: 10px 12px; resize: vertical; }
   .apply small { color: var(--muted); font-size: 12.5px; text-align: center; }
@@ -407,6 +417,13 @@
   </section>
 
   <!-- 내 정보 -->
+  <section class="view" id="v-mygather" hidden>
+    <div class="sec">
+      <div class="sec-head"><div><h2>내 모임</h2><p>내가 모임장인 소모임이에요. 신청을 확인하고, 모임 날마다 출석을 체크해 주세요.</p></div></div>
+      <div class="mgwrap" id="mg-body"></div>
+    </div>
+  </section>
+
   <section class="view" id="v-profile" hidden>
     <div class="sec">
       <div class="sec-head"><div><h2>내 정보</h2><p>한끗루틴과 같은 계정이에요. 여기서 바꾸면 한끗루틴에도 바로 반영돼요.</p></div></div>
@@ -444,7 +461,7 @@
     record: ['내 기록은 준비 중이에요', '내가 한 활동과 나다움 포인트를 한곳에서 보는 화면이 곧 열려요. 지금은 한끗루틴의 내 정보에서 볼 수 있어요.']
   };
 
-  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {} };
+  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {}, isLeader: false, mg: null };
 
   /* 로그인: 한끗루틴(/routine/)과 같은 주소·같은 저장 키라서 로그인 상태가 자동으로 함께 쓰임 */
   var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {
@@ -775,7 +792,7 @@ var REGION_DATA = {
     var name = (state.profile && state.profile.name) || '나', role = state.profile && ROLE_LABEL[state.profile.role];
     t.innerHTML = '<div class="mewrap"><button class="me" type="button" id="me-btn" aria-haspopup="true" aria-expanded="false"><span class="mename">' + esc(name) + '님</span>' +
       (role ? '<span class="rolechip">' + esc(role) + '</span>' : '') + '<span class="avatar">' + esc(name.charAt(0)) + '</span></button>' +
-      '<div class="menu" id="menu" hidden><a href="#profile">내 정보</a><a href="' + ROUTINE_BASE + '">한끗루틴 가기 ↗</a><hr><button type="button" data-logout="1">로그아웃</button></div></div>';
+      '<div class="menu" id="menu" hidden>' + (state.isLeader ? '<a href="#mygather">🎲 내 모임</a>' : '') + '<a href="#profile">내 정보</a><a href="' + ROUTINE_BASE + '">한끗루틴 가기 ↗</a><hr><button type="button" data-logout="1">로그아웃</button></div></div>';
   }
   function closeMenu() { var m = $('#menu'), b = $('#me-btn'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
 
@@ -783,10 +800,13 @@ var REGION_DATA = {
     return p.role === 'youth' ? (!p.real_name || !p.birth_date || !p.phone || !p.region_sido) : (!p.real_name || !p.phone);
   }
   function loadProfile() {
-    if (!state.user) { state.profile = null; return Promise.resolve(); }
+    if (!state.user) { state.profile = null; state.isLeader = false; return Promise.resolve(); }
     return sb.from('profiles').select('name,real_name,birth_date,phone,region_sido,region_sigugun,school_status,verify_status,role,kkutjjang_status')
       .eq('id', state.user.id).maybeSingle().then(function (res) {
         state.profile = res.data || null;
+        sb.from('gatherings').select('id', { count: 'exact', head: true }).eq('leader_id', state.user.id).eq('archived', false).then(function (r) {
+          var was = state.isLeader; state.isLeader = !!(r && r.count); if (was !== state.isLeader) renderTools();
+        });
         // 프로필이 아직 없거나(가입 직후 드물게) 카카오 첫 로그인처럼 기본 정보가 비면 → 한끗루틴의 추가 정보 화면에서 마저 입력
         if (!state.profile || needsBasicInfo(state.profile)) { location.href = ROUTINE_BASE; }
       });
@@ -922,6 +942,72 @@ var REGION_DATA = {
     });
   }
 
+  /* ── 내 모임 (모임장) — 2026-12-15 유스잇 3-3 ── */
+  function loadMyGather() {
+    var uid = state.user.id, d = { gs: [], members: [], sessions: [], att: [], names: {} };
+    return sb.from('gatherings').select('id,title,emoji,place,max_people,attend_points,status').eq('leader_id', uid).eq('archived', false).order('created_at', { ascending: false }).then(function (r) {
+      if (r.error) throw r.error;
+      d.gs = r.data || []; var ids = d.gs.map(function (g) { return g.id; });
+      if (!ids.length) return d;
+      return Promise.all([
+        sb.from('gathering_members').select('id,gathering_id,user_id,status,note,reject_reason,created_at').in('gathering_id', ids).order('created_at'),
+        sb.from('gathering_sessions').select('id,gathering_id,session_at,memo').in('gathering_id', ids).order('session_at')
+      ]).then(function (rr) {
+        if (rr[0].error) throw rr[0].error; if (rr[1].error) throw rr[1].error;
+        d.members = rr[0].data || []; d.sessions = rr[1].data || [];
+        var sids = d.sessions.map(function (x) { return x.id; }), uids = d.members.map(function (m) { return m.user_id; });
+        return Promise.all([
+          sids.length ? sb.from('gathering_attendance').select('session_id,user_id').in('session_id', sids) : Promise.resolve({ data: [] }),
+          uids.length ? sb.from('profiles_public').select('id,name').in('id', uids) : Promise.resolve({ data: [] })
+        ]).then(function (r3) {
+          d.att = r3[0].data || []; (r3[1].data || []).forEach(function (p) { d.names[p.id] = p.name; });
+          return d;
+        });
+      });
+    }).then(function (x) { state.mg = x; });
+  }
+  var MG_ST = { recruit: '모집 중', active: '진행 중', done: '끝남' };
+  function renderMyGather() {
+    var el = $('#mg-body'), d = state.mg;
+    if (!state.user) return;
+    if (!d) {
+      el.innerHTML = '<div class="skel" style="height:220px"></div>';
+      loadMyGather().then(function () { if (location.hash === '#mygather') renderMyGather(); })
+        .catch(function (e) { el.innerHTML = '<div class="empty">불러오지 못했어요: ' + esc(e.message || e) + '</div>'; });
+      return;
+    }
+    if (!d.gs.length) { el.innerHTML = '<div class="empty">아직 내가 모임장인 소모임이 없어요.<br><a class="btn sm ghost" style="margin-top:12px" href="#programs">프로그램 둘러보기</a></div>'; return; }
+    var nm = function (u) { return esc(d.names[u] || '이름 없음'); };
+    el.innerHTML = d.gs.map(function (g) {
+      var ms = d.members.filter(function (m) { return m.gathering_id === g.id; });
+      var pend = ms.filter(function (m) { return m.status === 'pending'; }), appr = ms.filter(function (m) { return m.status === 'approved'; }), rej = ms.filter(function (m) { return m.status === 'rejected'; });
+      var ss = d.sessions.filter(function (x) { return x.gathering_id === g.id; });
+      var h = '<div class="box mg"><h3>' + esc((g.emoji || '🎲') + ' ' + g.title) + '</h3>' +
+        '<p class="note2">' + esc(MG_ST[g.status] || '') + ' · 참여 확정 ' + appr.length + ' / ' + g.max_people + '명' + (g.place ? ' · ' + esc(g.place) : '') + (g.attend_points ? ' · 출석 1회 +' + g.attend_points + 'p' : '') + '</p>';
+      h += '<h4>새 신청 ' + pend.length + '건</h4>' + (pend.length ? pend.map(function (m) {
+        return '<div class="mgrow"><div class="who"><b>' + nm(m.user_id) + '</b>' + (m.note ? '<span>' + esc(m.note) + '</span>' : '<span>한마디 없음</span>') + '</div>' +
+          '<button class="btn xs" type="button" data-mgset="approved" data-mid="' + m.id + '">승인</button><button class="btn xs ghost" type="button" data-mgset="rejected" data-mid="' + m.id + '">거절</button></div>';
+      }).join('') : '<p class="note2">새로 들어온 신청이 없어요.</p>');
+      h += '<h4>참여 확정 ' + appr.length + '명</h4>' + (appr.length ? '<p>' + appr.map(function (m) { return '<span class="stbadge ok" style="margin:0 6px 6px 0">' + nm(m.user_id) + '</span>'; }).join('') + '</p>' : '<p class="note2">아직 없어요.</p>');
+      if (rej.length) h += '<p class="note2">거절 ' + rej.length + '명: ' + rej.map(function (m) { return nm(m.user_id); }).join(', ') + '</p>';
+      h += '<h4>모임 날짜 · 출석</h4>' + (ss.length ? ss.map(function (x, i) {
+        var past = Date.parse(x.session_at) <= Date.now() + 6 * 3600e3;
+        var att = d.att.filter(function (a) { return a.session_id === x.id; });
+        return '<div class="mgsess"><b>' + (i + 1) + '회</b> · ' + esc(fmtDT(x.session_at)) + (x.memo ? ' · ' + esc(x.memo) : '') +
+          ' <span class="note2">(출석 ' + att.length + '명)</span>' +
+          (att.length === 0 ? ' <button class="btn xs ghost" type="button" data-mgdel="' + x.id + '" style="margin-left:6px">날짜 삭제</button>' : '') +
+          (appr.length ? (past ? '<div class="att">' + appr.map(function (m) {
+            var on = att.some(function (a) { return a.user_id === m.user_id; });
+            return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-mgatt="' + x.id + '" data-uid="' + m.user_id + '"' + (on ? ' checked' : '') + '>' + nm(m.user_id) + '</label>';
+          }).join('') + '</div>' : '<p class="note2" style="margin-top:6px">모임 날이 되면 출석을 체크할 수 있어요.</p>') : '') + '</div>';
+      }).join('') : '<p class="note2">아직 정한 날짜가 없어요.</p>') +
+        '<div class="mgadd"><input type="datetime-local" data-mgnew="' + g.id + '"><input type="text" maxlength="60" placeholder="메모(선택)" data-mgmemo="' + g.id + '"><button class="btn xs" type="button" data-mgadd="' + g.id + '">날짜 추가</button></div>';
+      return h + '<p class="fmsg" data-mgmsg="' + g.id + '" role="status"></p></div>';
+    }).join('');
+  }
+  function mgReload() { if (!state.user) return Promise.resolve(); return loadMyGather().then(renderMyGather).catch(function (e) { alert('새로 불러오지 못했어요: ' + (e.message || e)); }); }
+  function mgErr(e) { alert('저장하지 못했어요: ' + (e && e.message || e)); mgReload(); }
+
   function renderSoon(key) {
     var s = SOON[key];
     $('#soon').innerHTML = '<h2>' + esc(s[0]) + '</h2><p>' + esc(s[1]) + '</p><div class="acts"><a class="btn" href="#programs">프로그램 둘러보기</a><a class="btn ghost" href="' + ROUTINE_BASE + '">한끗루틴 가기</a></div>';
@@ -934,7 +1020,7 @@ var REGION_DATA = {
     else if (/^program-g?\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
     else if (h === 'community' || h === 'record') { view = 'soon'; arg = h; }
     else if (h === 'login' || h === 'signup') { view = 'login'; arg = h; }
-    else if (h === 'welcome' || h === 'profile') {
+    else if (h === 'welcome' || h === 'profile' || h === 'mygather') {
       view = h;
       if (state.authReady && !state.user) { state.returnTo = '#' + h; view = 'login'; arg = 'login'; }
     }
@@ -949,6 +1035,7 @@ var REGION_DATA = {
     else if (view === 'program') renderDetail(arg);
     else if (view === 'login') renderAuth(arg);
     else if (view === 'profile') renderProfile();
+    else if (view === 'mygather') { state.mg = null; renderMyGather(); }
     else if (view === 'welcome') $('#welcome-h').textContent = '환영해요, ' + ((state.profile && state.profile.name) || '') + '님!';
     else if (view === 'soon') renderSoon(arg);
   }
@@ -963,6 +1050,28 @@ var REGION_DATA = {
     if (e.target.closest('[data-kakao]')) { kakaoLogin(); return; }
     if (e.target.closest('#btn-policy')) { e.preventDefault(); openPolicy(); return; }
     var rt = e.target.closest('[data-ret]'); if (rt) state.returnTo = rt.dataset.ret;
+    var ms = e.target.closest('[data-mgset]');
+    if (ms) {
+      var upd = { status: ms.dataset.mgset };
+      if (upd.status === 'rejected') { var why = prompt('거절 사유를 적어 주세요 (신청한 친구에게 보여요, 비워도 돼요)'); if (why === null) return; upd.reject_reason = why.trim() || null; }
+      ms.disabled = true;
+      sb.from('gathering_members').update(upd).eq('id', Number(ms.dataset.mid)).then(function (r) { if (r.error) return mgErr(r.error); mgReload(); });
+      return;
+    }
+    var mad = e.target.closest('[data-mgadd]');
+    if (mad) {
+      var gid2 = mad.dataset.mgadd, dt = $('[data-mgnew="' + gid2 + '"]').value, memo = $('[data-mgmemo="' + gid2 + '"]').value.trim();
+      if (!dt) { alert('날짜와 시간을 골라 주세요.'); return; }
+      mad.disabled = true;
+      sb.from('gathering_sessions').insert({ gathering_id: Number(gid2), session_at: new Date(dt + ':00+09:00').toISOString(), memo: memo || null }).then(function (r) { if (r.error) return mgErr(r.error); mgReload(); });
+      return;
+    }
+    var mdl = e.target.closest('[data-mgdel]');
+    if (mdl) {
+      if (!confirm('이 모임 날짜를 지울까요?')) return;
+      sb.from('gathering_sessions').delete().eq('id', Number(mdl.dataset.mgdel)).then(function (r) { if (r.error) return mgErr(r.error); mgReload(); });
+      return;
+    }
     var ga = e.target.closest('[data-gapply]');
     if (ga) {
       var gid = Number(ga.dataset.gapply), wrap = ga.parentNode, ta = wrap.querySelector('textarea'), msg = wrap.querySelector('[data-gmsg]');
@@ -993,6 +1102,13 @@ var REGION_DATA = {
 
   document.addEventListener('change', function (e) {
     var t = e.target; if (t.dataset && t.dataset.sido) fillGu($('#' + t.dataset.sido), t.value, '');
+    if (t.dataset && t.dataset.mgatt) {
+      var sid = Number(t.dataset.mgatt), u = t.dataset.uid, lb = t.parentNode;
+      t.disabled = true; lb.classList.toggle('on', t.checked);
+      var q = t.checked ? sb.from('gathering_attendance').insert({ session_id: sid, user_id: u })
+                        : sb.from('gathering_attendance').delete().eq('session_id', sid).eq('user_id', u);
+      q.then(function (r) { if (r.error) return mgErr(r.error); mgReload(); });
+    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
 
