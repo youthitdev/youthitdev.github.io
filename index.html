@@ -42,6 +42,7 @@
   /* 로고: ∞ 이어진 한 줄(파랑→분홍) + 가운데 초록 점 — '연결' (2026-12-15 C-1안) */
   .logo { font-family: var(--f-head); font-size: 28px; letter-spacing: -0.01em; color: #2B2F8F; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .logo svg { flex-shrink: 0; }
+  .logo i { font-style: normal; color: var(--pink); }
   .nav { display: flex; gap: 4px; }
   .nav a { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 99px; font-weight: 500; color: var(--muted); white-space: nowrap; }
   .nav a svg { display: none; flex-shrink: 0; }
@@ -288,7 +289,7 @@
 
 <header class="top">
   <div class="top-in">
-    <a class="logo" href="#home" aria-label="유스잇 홈"><svg width="44" height="22" viewBox="6 28 88 44" aria-hidden="true"><defs><linearGradient id="yiLogoG" gradientUnits="userSpaceOnUse" x1="12" y1="50" x2="88" y2="50"><stop offset="0" stop-color="#5B66EA"/><stop offset="1" stop-color="#F2457E"/></linearGradient></defs><path d="M50 50 C40 34 12 30 12 50 C12 70 40 66 50 50 C60 34 88 30 88 50 C88 70 60 66 50 50 Z" fill="none" stroke="url(#yiLogoG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="7" fill="#8CC63F" stroke="#fff" stroke-width="3"/></svg><span>유스잇</span></a>
+    <a class="logo" href="#home" aria-label="유스-잇 홈"><svg width="44" height="22" viewBox="6 28 88 44" aria-hidden="true"><defs><linearGradient id="yiLogoG" gradientUnits="userSpaceOnUse" x1="12" y1="50" x2="88" y2="50"><stop offset="0" stop-color="#5B66EA"/><stop offset="1" stop-color="#F2457E"/></linearGradient></defs><path d="M50 50 C40 34 12 30 12 50 C12 70 40 66 50 50 C60 34 88 30 88 50 C88 70 60 66 50 50 Z" fill="none" stroke="url(#yiLogoG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="7" fill="#8CC63F" stroke="#fff" stroke-width="3"/></svg><span>유스<i>-</i>잇</span></a>
     <nav class="nav" aria-label="주 메뉴" id="nav"></nav>
     <span class="sp"></span>
     <div class="tools" id="tools"></div>
