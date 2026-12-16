@@ -642,7 +642,8 @@ var REGION_DATA = {
   // 관리자 배너 — routine:ID는 유스-잇 프로그램 화면으로, 그 밖은 새 탭
   function bannerSlide(b, i, n) {
     var href = '', ext = false;
-    if (b.link_url && /^routine:\d+$/.test(b.link_url)) href = '#program-' + b.link_url.slice(8);
+    if (b.link_url === 'shop') href = '#shop';
+    else if (b.link_url && /^routine:\d+$/.test(b.link_url)) href = '#program-' + b.link_url.slice(8);
     else if (b.link_url && /^https?:\/\//.test(b.link_url)) { href = b.link_url; ext = true; }
     var img = safeImg(b.image_url);
     var color = ['', 'lime', 'pink'][Math.abs(b.id || 0) % 3];
