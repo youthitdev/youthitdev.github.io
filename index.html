@@ -95,6 +95,17 @@
   .slide.lime .art .a1, .slide.pink .art .a1 { color: var(--ink); }
   .slide .art .a2 { width: 64px; height: 64px; background: var(--sun-s); right: 5%; top: 12%; }
   .slide .art .a3 { width: 44px; height: 44px; background: var(--rose-s); left: 8%; bottom: 14%; }
+  /* 관리자가 올린 배너(한끗루틴 관리자 앱 「📢 배너」, 보일 곳 유스-잇·둘 다) */
+  .slide.bnr { position: relative; }
+  .slide.bnr .txt { position: relative; z-index: 1; }
+  .slide.bnr h2, .slide.bnr .desc { white-space: pre-line; word-break: keep-all; }
+  .slide.bnr.img { grid-template-columns: minmax(0, 1fr); min-height: 230px; background: #1f2340; }
+  .slide.bnr.img .bimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .slide.bnr.img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.05) 75%); }
+  .slide.bnr.img.dark::after { background: linear-gradient(90deg, rgba(255,255,255,.85), rgba(255,255,255,.1) 75%); }
+  .slide.bnr.img .txt { max-width: 640px; }
+  .slide.bnr.img h2, .slide.bnr.img .desc { color: #FFFFFF; }
+  .slide.bnr.img.dark h2, .slide.bnr.img.dark .desc { color: var(--ink); }
   .sctl { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
   .sbtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #FFFFFF; color: var(--ink); font-size: 18px; line-height: 1; padding: 0; }
   .dots { display: flex; gap: 8px; }
@@ -625,19 +636,42 @@ var REGION_DATA = {
   $('#nav').innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '" data-nav="' + n[0] + '">' + svg(n[2], 20) + '<span>' + n[1] + '</span></a>'; }).join('');
 
   /* 홈 슬라이드 */
-  var slideIdx = 0, slideTimer = null, slideHover = false;
+  var slideIdx = 0, slideTimer = null, slideHover = false, BANNERS = [];
+  var MEGAPHONE = 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12';
+  function slideCount() { return BANNERS.length + KINDS.length; }
+  // 관리자 배너 — routine:ID는 유스-잇 프로그램 화면으로, 그 밖은 새 탭
+  function bannerSlide(b, i, n) {
+    var href = '', ext = false;
+    if (b.link_url && /^routine:\d+$/.test(b.link_url)) href = '#program-' + b.link_url.slice(8);
+    else if (b.link_url && /^https?:\/\//.test(b.link_url)) { href = b.link_url; ext = true; }
+    var img = safeImg(b.image_url);
+    var color = ['', 'lime', 'pink'][Math.abs(b.id || 0) % 3];
+    var cls = 'slide bnr ' + (img ? 'img' + (b.text_color === 'dark' ? ' dark' : '') : color);
+    return '<div class="' + cls + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
+      (img ? '<img class="bimg" src="' + esc(img) + '" alt="">' : '') +
+      '<div class="txt"><h2>' + esc(b.title) + '</h2>' + (b.body ? '<p class="desc">' + esc(b.body) + '</p>' : '') +
+      (href ? '<a class="btn" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>자세히 보기</a>' : '') + '</div>' +
+      (img ? '' : '<div class="art" aria-hidden="true"><i class="a2"></i><i class="a3"></i><i class="a1">' + svg(MEGAPHONE, 64).replace('stroke-width="2"', 'stroke-width="2.4"') + '</i></div>') + '</div>';
+  }
+  function loadBanners() {
+    return getJSON('banners?select=id,title,body,image_url,link_url,text_color&active=eq.true&show_on=in.(youthit,both)&order=sort_order.asc&limit=10')
+      .then(function (r) { BANNERS = r || []; }).catch(function () { BANNERS = []; });
+  }
   function renderSlider() {
-    $('#track').innerHTML = KINDS.map(function (k, i) {
-      return '<div class="slide ' + (k.color === 'blue' ? '' : k.color) + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + KINDS.length + '">' +
+    var n = slideCount();
+    $('#track').innerHTML = BANNERS.map(function (b, i) { return bannerSlide(b, i, n); }).join('') + KINDS.map(function (k, j) {
+      var i = BANNERS.length + j;
+      return '<div class="slide ' + (k.color === 'blue' ? '' : k.color) + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
         '<div class="txt"><div class="toprow"><span class="tagb">' + k.tag + '</span><span class="hash">' + esc(k.hash) + '</span></div><h2>' + esc(k.name) + '</h2><p class="q">' + esc(k.q) + '</p><p class="desc">' + esc(k.desc) + '</p>' +
         '<a class="btn" href="#programs" data-kindgo="' + esc(k.name) + '">' + esc(k.name) + ' 프로그램 보기</a></div>' +
         '<div class="art" aria-hidden="true"><i class="a2"></i><i class="a3"></i><i class="a1">' + svg(k.icon, 72).replace('stroke-width="2"', 'stroke-width="2.4"') + '</i></div></div>';
     }).join('');
-    $('#sdots').innerHTML = KINDS.map(function (k, i) { return '<button type="button" data-sd="' + i + '" aria-label="' + esc(k.name) + ' 소개 보기"></button>'; }).join('');
+    $('#sdots').innerHTML = BANNERS.map(function (b, i) { return '<button type="button" data-sd="' + i + '" aria-label="' + esc(b.title) + ' 보기"></button>'; }).join('') +
+      KINDS.map(function (k, j) { return '<button type="button" data-sd="' + (BANNERS.length + j) + '" aria-label="' + esc(k.name) + ' 소개 보기"></button>'; }).join('');
     goSlide(0);
   }
   function goSlide(i) {
-    slideIdx = (i + KINDS.length) % KINDS.length;
+    slideIdx = (i + slideCount()) % slideCount();
     $('#track').style.transform = 'translateX(-' + (slideIdx * 100) + '%)';
     $$('#track .slide').forEach(function (s, n) {
       if (n === slideIdx) { s.removeAttribute('aria-hidden'); s.removeAttribute('inert'); } else { s.setAttribute('aria-hidden', 'true'); s.setAttribute('inert', ''); }
@@ -1299,6 +1333,7 @@ var REGION_DATA = {
 
   renderSlider();
   startSlides();
+  loadBanners().then(function () { if (BANNERS.length) { renderSlider(); startSlides(); } });
   route();
   lastHash = location.hash;
   loadPrograms().then(route);
