@@ -104,6 +104,10 @@
   .slide.bnr.img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.05) 75%); }
   .slide.bnr.img.dark::after { background: linear-gradient(90deg, rgba(255,255,255,.85), rgba(255,255,255,.1) 75%); }
   .slide.bnr.img .txt { max-width: 640px; }
+  .slide.bnr.img.side { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .slide.bnr .art .emo { font-size: 72px; line-height: 1; }
+  .slide.bnr .art .pic { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); height: 88%; max-width: 100%; object-fit: contain; z-index: 1; }
+  .slide.bnr.img .art .a1.soft { background: rgba(255,255,255,.28); }
   .slide.bnr.img h2, .slide.bnr.img .desc { color: #FFFFFF; }
   .slide.bnr.img.dark h2, .slide.bnr.img.dark .desc { color: var(--ink); }
   .sctl { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
@@ -647,15 +651,20 @@ var REGION_DATA = {
     else if (b.link_url && /^https?:\/\//.test(b.link_url)) { href = b.link_url; ext = true; }
     var img = safeImg(b.image_url);
     var color = ['', 'lime', 'pink'][Math.abs(b.id || 0) % 3];
-    var cls = 'slide bnr ' + (img ? 'img' + (b.text_color === 'dark' ? ' dark' : '') : color);
+    var side = b.side_image || '', sideImg = safeImg(side);
+    var cls = 'slide bnr ' + (img ? 'img' + (b.text_color === 'dark' ? ' dark' : '') : color) + (side ? ' side' : '');
+    // 오른쪽 그림(2026-12-16e): 그림 주소면 그림, 이모지면 동그라미 안에, 없으면 이미지 없는 배너만 📢
+    var art = sideImg ? '<div class="art" aria-hidden="true"><img class="pic" src="' + esc(sideImg) + '" alt=""></div>'
+      : side ? '<div class="art" aria-hidden="true"><i class="a2"></i><i class="a3"></i><i class="a1' + (img ? ' soft' : '') + '"><span class="emo">' + esc(side) + '</span></i></div>'
+      : img ? '' : '<div class="art" aria-hidden="true"><i class="a2"></i><i class="a3"></i><i class="a1">' + svg(MEGAPHONE, 64).replace('stroke-width="2"', 'stroke-width="2.4"') + '</i></div>';
     return '<div class="' + cls + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
       (img ? '<img class="bimg" src="' + esc(img) + '" alt="">' : '') +
       '<div class="txt"><h2>' + esc(b.title) + '</h2>' + (b.body ? '<p class="desc">' + esc(b.body) + '</p>' : '') +
       (href ? '<a class="btn" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>자세히 보기</a>' : '') + '</div>' +
-      (img ? '' : '<div class="art" aria-hidden="true"><i class="a2"></i><i class="a3"></i><i class="a1">' + svg(MEGAPHONE, 64).replace('stroke-width="2"', 'stroke-width="2.4"') + '</i></div>') + '</div>';
+      art + '</div>';
   }
   function loadBanners() {
-    return getJSON('banners?select=id,title,body,image_url,link_url,text_color&active=eq.true&show_on=in.(youthit,both)&order=sort_order.asc&limit=10')
+    return getJSON('banners?select=id,title,body,image_url,link_url,text_color,side_image&active=eq.true&show_on=in.(youthit,both)&order=sort_order.asc&limit=10')
       .then(function (r) { BANNERS = r || []; }).catch(function () { BANNERS = []; });
   }
   function renderSlider() {
