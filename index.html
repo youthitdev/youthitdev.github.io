@@ -829,8 +829,8 @@ var REGION_DATA = {
       '<div class="recbox"><h3>이 프로그램에서 남는 기록</h3><p>인증 일수와 완주 여부가 나의 활동 기록으로 남아요.</p></div>' +
       '<div class="box" style="margin-top:14px"><h3>받을 수 있는 포인트</h3>' +
       (p.pt ? '<ul><li>' + (p.ptGoal ? '총 ' + p.ptDays + '일 중 <b>' + p.ptGoal + '일</b> 이상 인증해 완주 기준을 채우면, 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N, ' + p.ptGoal + '일이면 +' + (p.ptGoal * p.pt) + 'N)' : '완주 기준을 채우면 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N)') + '</li>' +
-        '<li>완주 기준을 채운 뒤에는 인증할 때마다 +' + p.pt + 'N</li><li>이 루틴 후기를 쓰면 +30N (한 번)</li><li>댓글 +1N (하루 5번까지)</li></ul>' +
-        '<p class="note2" style="margin-top:8px">완주 기준을 채우기 전에는 인증해도 포인트가 바로 보이지 않아요. 모은 나다움 포인트는 <a href="#shop" style="color:var(--blue-d);font-weight:700">내 기록의 상점</a>에서 상품으로 바꿀 수 있고, 쌓인 지 3개월이 지나면 사라져요.</p>' : '<p class="note2">이 프로그램은 포인트 대신 활동 기록으로 남아요.</p>') +
+        '<li>완주 기준을 채운 뒤에는 인증할 때마다 +' + p.pt + 'N</li><li>이 루틴 후기를 쓰면 +20N, 만족도 조사를 내면 +10N (각 한 번)</li><li>댓글 +1N (하루 5번까지)</li></ul>' +
+        '<p class="note2" style="margin-top:8px">완주 기준을 채우기 전에는 인증해도 포인트가 바로 보이지 않아요. 모은 나다움 포인트는 <a href="#shop" style="color:var(--blue-d);font-weight:700">내 기록의 상점</a>에서 상품으로 바꿀 수 있고, 쌓인 지 3개월이 지나면 사라져요.</p>' : '<p class="note2">인증 포인트는 없고 활동 기록으로 남아요. 루틴이 끝나면 후기 +20N, 만족도 조사 +10N은 받을 수 있어요.</p>') +
       '</div></div>' +
       '<aside class="box apply">' + applyBlock(p) + '</aside>';
   }
@@ -1042,7 +1042,7 @@ var REGION_DATA = {
   }
   function ptCardHtml(btn) {
     var ex = expiring30(state.rec.log);
-    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴은 완주 기준을 채우면 인증 1회당 +10N(루틴마다 다름)이 한 번에 · 댓글 +1N(하루 5번) · 후기 +30N · 소모임 출석 · 쌓인 지 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
+    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴은 완주 기준을 채우면 인증 1회당 +10N(루틴마다 다름)이 한 번에 · 댓글 +1N(하루 5번) · 후기 +20N · 만족도 조사 +10N · 소모임 출석 · 쌓인 지 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
       (ex > 0 ? '<div class="expwarn">⏳ <b>' + ex + 'N</b>이 한 달 안에 사라질 예정이에요' + (btn ? ' — 상점에서 써 보세요.' : '.') + '</div>' : '');
   }
   var RT_ST = { recruit: '모집 중', active: '진행 중', done: '끝남' };
