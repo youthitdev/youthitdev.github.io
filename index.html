@@ -571,7 +571,10 @@ var REGION_DATA = {
       desc: r.description || '', period: period, how: '온라인 · 매일 인증',
       cap: [r.people || 0, r.max_people || 0], open: open, label: label, ing: r.status === 'active',
       cover: safeImg(r.cover_image_url), partner: r.partner_org || '', sponsor: r.sponsor_org || '',
-      pt: r.nadaeum_enabled !== false && r.cert_point_amount ? r.cert_point_amount : 0,
+      // 인증 포인트는 완주 기준을 채우면 그때까지 인증분을 한 번에(이후 인증마다) — 자유루틴·지급 끈 루틴은 없음
+      pt: !r.is_free && r.nadaeum_enabled !== false && r.cert_point_amount ? r.cert_point_amount : 0,
+      ptGoal: (function () { if (!r.start_date || !r.end_date) return 0; var days = Math.round((new Date(r.end_date) - new Date(r.start_date)) / 86400000) + 1; return Math.max(1, Math.floor(days * (r.completion_ratio_pct || 67) / 100)); })(),
+      ptDays: r.start_date && r.end_date ? Math.round((new Date(r.end_date) - new Date(r.start_date)) / 86400000) + 1 : 0,
       kickoff: r.kickoff_at, closing: r.closing_at, isFree: !!r.is_free,
       recruitEnd: r.recruit_end_date, recruitStart: r.recruit_start_date, status: r.status, pinned: !!r.pinned,
       startDate: r.start_date, endDate: r.end_date, leader: r.leader_name || '',
@@ -657,7 +660,7 @@ var REGION_DATA = {
   })();
 
   /* 카드 */
-  function ptChip(p) { return p.pt ? '<span class="badge pt">' + (p.ptUnit || '인증') + ' 1회 +' + p.pt + 'p</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
+  function ptChip(p) { return p.pt ? '<span class="badge pt">' + (p.ptUnit ? p.ptUnit + ' 1회 +' + p.pt + 'N' : '완주하면 인증당 +' + p.pt + 'N') + '</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
   function coverHtml(p) {
     return '<div class="cover ' + (p.cover ? 'img ' : '') + p.color + '">' +
       (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '<span class="sh1"></span><span class="sh2"></span>') +
@@ -792,7 +795,7 @@ var REGION_DATA = {
       '<div class="box" style="margin-top:14px"><h3>이렇게 진행해요</h3><ul><li>관심사가 같은 학교 밖 청소년이 오프라인으로 만나요</li><li>대학생·청년 모임장이 함께해요</li><li>신청하면 모임장이 확인하고 참여를 확정해요</li><li>모임에 오면 모임장이 출석을 체크해요</li></ul></div>' +
       '<div class="recbox"><h3>이 프로그램에서 남는 기록</h3><p>참여한 모임 날짜와 출석 횟수가 나의 활동 기록으로 남아요.</p></div>' +
       '<div class="box" style="margin-top:14px"><h3>받을 수 있는 포인트</h3>' +
-      (p.pt ? '<ul><li>출석 1회 +' + p.pt + 'p</li></ul><p class="note2" style="margin-top:8px">모은 나다움 포인트는 한끗루틴 상점에서 상품으로 바꿀 수 있어요.</p>' : '<p class="note2">이 모임은 포인트 대신 활동 기록으로 남아요.</p>') +
+      (p.pt ? '<ul><li>출석 1회 +' + p.pt + 'N (모임장이 출석을 체크하면 바로 들어와요)</li></ul><p class="note2" style="margin-top:8px">모은 나다움 포인트는 <a href="#shop" style="color:var(--blue-d);font-weight:700">내 기록의 상점</a>에서 상품으로 바꿀 수 있어요. 쌓인 지 3개월이 지나면 사라져요.</p>' : '<p class="note2">이 모임은 포인트 대신 활동 기록으로 남아요.</p>') +
       '</div></div>' +
       '<aside class="box apply">' + gApplyBlock(p) + '</aside>';
   }
@@ -825,7 +828,9 @@ var REGION_DATA = {
       '<div class="box"><h3>이렇게 진행해요</h3><ul><li>하루 한 번 사진과 한 줄로 인증해요</li><li>함께하는 친구들의 인증을 보고 응원할 수 있어요</li><li>끗짱이 댓글로 응원해요</li>' + meets.join('') + '</ul></div>' +
       '<div class="recbox"><h3>이 프로그램에서 남는 기록</h3><p>인증 일수와 완주 여부가 나의 활동 기록으로 남아요.</p></div>' +
       '<div class="box" style="margin-top:14px"><h3>받을 수 있는 포인트</h3>' +
-      (p.pt ? '<ul><li>인증 1회 +' + p.pt + 'p</li></ul><p class="note2" style="margin-top:8px">모은 나다움 포인트는 한끗루틴 상점에서 상품으로 바꿀 수 있어요.</p>' : '<p class="note2">이 프로그램은 포인트 대신 활동 기록으로 남아요.</p>') +
+      (p.pt ? '<ul><li>' + (p.ptGoal ? '총 ' + p.ptDays + '일 중 <b>' + p.ptGoal + '일</b> 이상 인증해 완주 기준을 채우면, 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N, ' + p.ptGoal + '일이면 +' + (p.ptGoal * p.pt) + 'N)' : '완주 기준을 채우면 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N)') + '</li>' +
+        '<li>완주 기준을 채운 뒤에는 인증할 때마다 +' + p.pt + 'N</li><li>이 루틴 후기를 쓰면 +30N (한 번)</li><li>댓글 +1N (하루 5번까지)</li></ul>' +
+        '<p class="note2" style="margin-top:8px">완주 기준을 채우기 전에는 인증해도 포인트가 바로 보이지 않아요. 모은 나다움 포인트는 <a href="#shop" style="color:var(--blue-d);font-weight:700">내 기록의 상점</a>에서 상품으로 바꿀 수 있고, 쌓인 지 3개월이 지나면 사라져요.</p>' : '<p class="note2">이 프로그램은 포인트 대신 활동 기록으로 남아요.</p>') +
       '</div></div>' +
       '<aside class="box apply">' + applyBlock(p) + '</aside>';
   }
@@ -1037,7 +1042,7 @@ var REGION_DATA = {
   }
   function ptCardHtml(btn) {
     var ex = expiring30(state.rec.log);
-    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴 인증 +10N(루틴별 다름) · 댓글 +1N · 후기 +30N · 소모임 출석 · 적립 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
+    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴은 완주 기준을 채우면 인증 1회당 +10N(루틴마다 다름)이 한 번에 · 댓글 +1N(하루 5번) · 후기 +30N · 소모임 출석 · 쌓인 지 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
       (ex > 0 ? '<div class="expwarn">⏳ <b>' + ex + 'N</b>이 한 달 안에 사라질 예정이에요' + (btn ? ' — 상점에서 써 보세요.' : '.') + '</div>' : '');
   }
   var RT_ST = { recruit: '모집 중', active: '진행 중', done: '끝남' };
@@ -1159,7 +1164,7 @@ var REGION_DATA = {
       var pend = ms.filter(function (m) { return m.status === 'pending'; }), appr = ms.filter(function (m) { return m.status === 'approved'; }), rej = ms.filter(function (m) { return m.status === 'rejected'; });
       var ss = d.sessions.filter(function (x) { return x.gathering_id === g.id; });
       var h = '<div class="box mg"><h3>' + esc((g.emoji || '🎲') + ' ' + g.title) + '</h3>' +
-        '<p class="note2">' + esc(MG_ST[g.status] || '') + ' · 참여 확정 ' + appr.length + ' / ' + g.max_people + '명' + (g.place ? ' · ' + esc(g.place) : '') + (g.attend_points ? ' · 출석 1회 +' + g.attend_points + 'p' : '') + '</p>';
+        '<p class="note2">' + esc(MG_ST[g.status] || '') + ' · 참여 확정 ' + appr.length + ' / ' + g.max_people + '명' + (g.place ? ' · ' + esc(g.place) : '') + (g.attend_points ? ' · 출석 1회 +' + g.attend_points + 'N' : '') + '</p>';
       h += '<h4>새 신청 ' + pend.length + '건</h4>' + (pend.length ? pend.map(function (m) {
         return '<div class="mgrow"><div class="who"><b>' + nm(m.user_id) + '</b>' + (m.note ? '<span>' + esc(m.note) + '</span>' : '<span>한마디 없음</span>') + '</div>' +
           '<button class="btn xs" type="button" data-mgset="approved" data-mid="' + m.id + '">승인</button><button class="btn xs ghost" type="button" data-mgset="rejected" data-mid="' + m.id + '">거절</button></div>';
