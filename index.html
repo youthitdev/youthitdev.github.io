@@ -274,6 +274,34 @@
   .val:nth-child(2) .dot { background: var(--lime); box-shadow: 0 0 0 6px var(--lime-s); }
   .val:nth-child(3) .dot { background: var(--blue); box-shadow: 0 0 0 6px var(--blue-s); }
   .profwrap { max-width: 620px; display: flex; flex-direction: column; gap: 16px; }
+  /* 내 기록 — 2026-12-16 */
+  .rectabs { margin-bottom: 22px; }
+  .rectabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #FFFFFF; font-weight: 700; }
+  .ptcard { background: linear-gradient(135deg, #3D3DC8, #5B66EA); color: #FFFFFF; border-radius: 22px; padding: 22px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .ptcard .lbl { font-size: 13px; opacity: .8; }
+  .ptcard .num { font-size: 34px; font-weight: 800; line-height: 1.2; }
+  .ptcard .sub { font-size: 12.5px; opacity: .75; }
+  .ptcard .btn { background: #FFFFFF; color: var(--blue-d); box-shadow: none; }
+  .expwarn { background: #FFF3CD; color: #856404; border-radius: 14px; padding: 12px 16px; font-size: 14px; }
+  .recgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .recgrid { grid-template-columns: minmax(0, 1fr); } }
+  .reclist { display: flex; flex-direction: column; gap: 8px; }
+  .recrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: inherit; text-decoration: none; min-width: 0; }
+  a.recrow:hover { border-color: var(--blue); }
+  .recrow .em { width: 40px; height: 40px; border-radius: 12px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .recrow .tt { flex: 1; min-width: 0; }
+  .recrow .tt b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recrow .tt span { font-size: 12.5px; color: var(--muted); }
+  .recrow .amt { font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .recrow .amt.plus { color: var(--blue-d); } .recrow .amt.minus { color: var(--pink-d); } .recrow .amt.gone { color: #999; }
+  .recempty { padding: 22px; text-align: center; color: var(--muted); font-size: 14px; background: var(--panel); border: 1px dashed var(--line); border-radius: 16px; }
+  .rwcard { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+  .rwcard img, .rwcard .ph { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; flex-shrink: 0; background: var(--blue-s); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .rwcard .tt { flex: 1; min-width: 0; } .rwcard .tt b { font-size: 15px; } .rwcard .tt p { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+  .rwcard .cost { color: var(--blue-d); font-weight: 800; font-size: 14px; margin-top: 4px; }
+  .rwcard .btn[disabled] { background: #E6E9F4; color: #999; box-shadow: none; cursor: not-allowed; }
+  .rwdwarn { background: #FFF3CD; color: #856404; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+  .recsub { font-size: 16px; margin: 4px 0 10px; }
   .stbadge { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 12px; border-radius: 99px; }
   .stbadge.ok { background: var(--lime-s); color: var(--lime-d); } .stbadge.wait { background: var(--sky-s); color: #1D6FB8; } .stbadge.no { background: var(--sun-s); color: #8A6200; } .stbadge.bad { background: var(--pink-s); color: var(--pink-d); }
   dialog.policy { max-width: 640px; width: calc(100% - 32px); border: 0; border-radius: 22px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
@@ -425,10 +453,16 @@
     </div>
   </section>
 
-  <section class="view" id="v-profile" hidden>
+  <section class="view" id="v-record" hidden>
     <div class="sec">
-      <div class="sec-head"><div><h2>내 정보</h2><p>한끗루틴과 같은 계정이에요. 여기서 바꾸면 한끗루틴에도 바로 반영돼요.</p></div></div>
-      <div class="profwrap" id="prof-body"></div>
+      <div class="sec-head"><div><h2>내 기록</h2><p>한끗루틴·소모임에서 한 활동과 나다움 포인트, 상점, 내 정보를 한곳에서 봐요.</p></div></div>
+      <nav class="tabs rectabs" id="rec-tabs" aria-label="내 기록 메뉴">
+        <a class="tab" href="#record" data-rt="record">활동</a><a class="tab" href="#points" data-rt="points">포인트</a><a class="tab" href="#shop" data-rt="shop">상점</a><a class="tab" href="#profile" data-rt="profile">내 정보</a>
+      </nav>
+      <div class="recpane" id="rec-record"></div>
+      <div class="recpane" id="rec-points" hidden></div>
+      <div class="recpane" id="rec-shop" hidden></div>
+      <div class="recpane profwrap" id="prof-body" hidden></div>
     </div>
   </section>
 
@@ -437,6 +471,18 @@
     <p>문의는 <a href="/routine/">한끗루틴</a> 안의 문의하기로 남겨 주세요.</p>
   </footer>
 </main>
+<dialog class="policy" id="rwd-dlg"><form class="wform" id="rwd-form" novalidate style="gap:12px;display:flex;flex-direction:column">
+  <h3>🎁 교환 신청</h3>
+  <p class="note2" id="rwd-desc"></p>
+  <label for="rwd-name">이름 (실명)<input type="text" id="rwd-name" autocomplete="off"></label>
+  <label for="rwd-birth">생년월일<input type="date" id="rwd-birth"></label>
+  <label for="rwd-phone">상품권을 받을 휴대폰번호<input type="tel" id="rwd-phone" inputmode="numeric" placeholder="'-' 없이 입력" autocomplete="off"></label>
+  <div class="rwdwarn" id="rwd-warn" hidden>가입할 때 적은 번호와 달라요. 입력한 번호로 상품권을 보내고, 잘못 보내면 다시 받기 어려울 수 있어요.
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="rwd-ok"> 번호가 맞아요</label></div>
+  <small>입력한 이름과 생년월일은 가입 정보와 맞는지 확인하는 데만 쓰고 저장하지 않아요.</small>
+  <p class="fmsg" id="rwd-msg" role="status"></p>
+  <div style="display:flex;gap:8px"><button class="btn ghost" type="button" id="rwd-cancel" style="flex:1">취소</button><button class="btn" type="submit" id="rwd-submit" style="flex:2">교환 신청</button></div>
+</form></dialog>
 <dialog class="policy" id="policy-dlg"><h3 style="font-size:17px;margin-bottom:12px">개인정보처리방침</h3><div class="pbody2" id="policy-body">불러오는 중...</div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 
 <script>
@@ -458,11 +504,10 @@
     ['record', '내 기록', 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6']
   ];
   var SOON = {
-    community: ['커뮤니티는 준비 중이에요', '같은 시간을 지나는 친구들과 이야기하고, 활동 후기를 나누는 곳이 곧 열려요.'],
-    record: ['내 기록은 준비 중이에요', '내가 한 활동과 나다움 포인트를 한곳에서 보는 화면이 곧 열려요. 지금은 한끗루틴의 내 정보에서 볼 수 있어요.']
+    community: ['커뮤니티는 준비 중이에요', '같은 시간을 지나는 친구들과 이야기하고, 활동 후기를 나누는 곳이 곧 열려요.']
   };
 
-  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {}, isLeader: false, mg: null };
+  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {}, isLeader: false, mg: null, rec: null };
 
   /* 로그인: 한끗루틴(/routine/)과 같은 주소·같은 저장 키라서 로그인 상태가 자동으로 함께 쓰임 */
   var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {
@@ -793,7 +838,7 @@ var REGION_DATA = {
     var name = (state.profile && state.profile.name) || '나', role = state.profile && ROLE_LABEL[state.profile.role];
     t.innerHTML = '<div class="mewrap"><button class="me" type="button" id="me-btn" aria-haspopup="true" aria-expanded="false"><span class="mename">' + esc(name) + '님</span>' +
       (role ? '<span class="rolechip">' + esc(role) + '</span>' : '') + '<span class="avatar">' + esc(name.charAt(0)) + '</span></button>' +
-      '<div class="menu" id="menu" hidden>' + (state.isLeader ? '<a href="#mygather">🎲 내 모임</a>' : '') + '<a href="#profile">내 정보</a><a href="' + ROUTINE_BASE + '">한끗루틴 가기 ↗</a><hr><button type="button" data-logout="1">로그아웃</button></div></div>';
+      '<div class="menu" id="menu" hidden>' + (state.isLeader ? '<a href="#mygather">🎲 내 모임</a>' : '') + '<a href="#record">📒 내 기록</a><a href="#shop">🎁 상점</a><a href="#profile">내 정보</a><a href="' + ROUTINE_BASE + '">한끗루틴 가기 ↗</a><hr><button type="button" data-logout="1">로그아웃</button></div></div>';
   }
   function closeMenu() { var m = $('#menu'), b = $('#me-btn'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
 
@@ -802,7 +847,7 @@ var REGION_DATA = {
   }
   function loadProfile() {
     if (!state.user) { state.profile = null; state.isLeader = false; return Promise.resolve(); }
-    return sb.from('profiles').select('name,real_name,birth_date,phone,region_sido,region_sigugun,school_status,verify_status,role,kkutjjang_status')
+    return sb.from('profiles').select('name,real_name,birth_date,phone,region_sido,region_sigugun,school_status,verify_status,role,kkutjjang_status,nadaeum')
       .eq('id', state.user.id).maybeSingle().then(function (res) {
         state.profile = res.data || null;
         sb.from('gatherings').select('id', { count: 'exact', head: true }).eq('leader_id', state.user.id).eq('archived', false).then(function (r) {
@@ -816,7 +861,7 @@ var REGION_DATA = {
     var uid = session && session.user ? session.user.id : null;
     var changed = uid !== (state.user && state.user.id);
     state.user = session ? session.user : null;
-    if (changed) state.gMine = {};
+    if (changed) { state.gMine = {}; state.rec = null; }
     if (!changed && state.authReady) return Promise.resolve();
     return loadProfile().then(function () { state.authReady = true; renderTools(); route(); });
   }
@@ -943,6 +988,136 @@ var REGION_DATA = {
     });
   }
 
+  /* ── 내 기록: 활동 · 포인트 · 상점 · 내 정보 (2026-12-16) ──
+     포인트·상품·교환은 한끗루틴과 같은 데이터(profiles.nadaeum, nadaeum_log, rewards, reward_redemptions).
+     교환 본인 확인 규칙도 한끗루틴과 같음(서버 guard_redemption이 최종 검증) */
+  var REC_TABS = ['record', 'points', 'shop', 'profile'];
+  function loadRec() {
+    var uid = state.user.id;
+    return Promise.all([
+      sb.from('routine_participants').select('routine_id,status,joined_at,routines(id,title,emoji,start_date,end_date,status)').eq('user_id', uid),
+      sb.from('certifications').select('routine_id').eq('user_id', uid),
+      sb.from('gathering_members').select('gathering_id,status,created_at,gatherings(id,title,emoji,status)').eq('user_id', uid),
+      sb.from('nadaeum_log').select('amount,reason,created_at').eq('user_id', uid).order('created_at', { ascending: false }),
+      sb.from('rewards').select('*').eq('active', true).order('cost', { ascending: true }),
+      sb.from('reward_redemptions').select('id,status,requested_at,rewards(title)').eq('user_id', uid).order('requested_at', { ascending: false }),
+      sb.from('profiles').select('nadaeum').eq('id', uid).maybeSingle()
+    ]).then(function (r) {
+      var certs = {};
+      (r[1].data || []).forEach(function (c) { certs[c.routine_id] = (certs[c.routine_id] || 0) + 1; });
+      if (state.profile && r[6].data) state.profile.nadaeum = r[6].data.nadaeum;
+      state.rec = { routines: r[0].data || [], certs: certs, gathers: r[2].data || [], log: r[3].data || [], rewards: r[4].data || [], redeems: r[5].data || [] };
+    });
+  }
+  function myPoints() { return (state.profile && state.profile.nadaeum) || 0; }
+  // 30일 안에 사라질 포인트(한끗루틴 _calcExpiring30d와 같은 근사 계산: 60일 넘은 적립분 - 쓴 만큼)
+  function expiring30(log) {
+    var bal = myPoints(); if (bal <= 0) return 0;
+    var cutoff = Date.now() - 60 * 86400000, earn = 0, spent = 0;
+    log.forEach(function (l) { if (l.amount > 0 && new Date(l.created_at).getTime() < cutoff) earn += l.amount; if (l.amount < 0) spent += -l.amount; });
+    return Math.max(0, Math.min(bal, earn - spent));
+  }
+  function ymd(s) { return String(s || '').slice(0, 10).replace(/-/g, '.'); }
+  function renderRecord(tab) {
+    tab = tab || 'record';
+    $$('#rec-tabs a').forEach(function (a) { if (a.dataset.rt === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('.recpane').forEach(function (p) { p.hidden = p.id !== (tab === 'profile' ? 'prof-body' : 'rec-' + tab); });
+    if (!state.user) return;
+    if (tab === 'profile') { renderProfile(); return; }
+    var el = $('#rec-' + tab);
+    if (!state.rec) {
+      el.innerHTML = '<div class="skel" style="height:220px"></div>';
+      loadRec().then(function () { if (location.hash.slice(1) === tab || (tab === 'record' && location.hash === '#record')) renderRecord(tab); })
+        .catch(function (e) { el.innerHTML = '<div class="recempty">불러오지 못했어요. 새로고침해 주세요. (' + esc(e && e.message || e) + ')</div>'; });
+      return;
+    }
+    if (tab === 'record') el.innerHTML = recActivityHtml();
+    else if (tab === 'points') el.innerHTML = recPointsHtml();
+    else if (tab === 'shop') el.innerHTML = recShopHtml();
+  }
+  function ptCardHtml(btn) {
+    var ex = expiring30(state.rec.log);
+    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴 인증 +10N(루틴별 다름) · 댓글 +1N · 후기 +30N · 소모임 출석 · 적립 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
+      (ex > 0 ? '<div class="expwarn">⏳ <b>' + ex + 'N</b>이 한 달 안에 사라질 예정이에요' + (btn ? ' — 상점에서 써 보세요.' : '.') + '</div>' : '');
+  }
+  var RT_ST = { recruit: '모집 중', active: '진행 중', done: '끝남' };
+  function recActivityHtml() {
+    var d = state.rec, rs = d.routines.filter(function (x) { return x.routines; }), gs = d.gathers.filter(function (x) { return x.gatherings; });
+    var tc = 0; Object.keys(d.certs).forEach(function (k) { tc += d.certs[k]; });
+    var stat = function (x) { return x.status === 'pending' ? '승인 대기' : x.status === 'rejected' ? '거절됨' : ''; };
+    rs.sort(function (a, b) { return String(b.routines.start_date || '').localeCompare(String(a.routines.start_date || '')); });
+    var rHtml = rs.length ? rs.map(function (x) {
+      var r = x.routines, st = stat(x) || RT_ST[r.status] || '', n = d.certs[r.id] || 0;
+      return '<a class="recrow" href="' + ROUTINE_BASE + '?routine=' + r.id + '"><div class="em">' + esc(r.emoji || '🌱') + '</div><div class="tt"><b>' + esc(r.title) + '</b><span>' +
+        esc(ymd(r.start_date)) + (r.end_date ? '–' + esc(ymd(r.end_date)) : '') + ' · ' + esc(st) + (n ? ' · 인증 ' + n + '번' : '') + '</span></div></a>';
+    }).join('') : '<div class="recempty">아직 참여한 한끗루틴이 없어요. <a href="#programs" style="color:var(--blue-d);font-weight:700">프로그램 둘러보기</a></div>';
+    var gHtml = gs.length ? gs.map(function (x) {
+      var g = x.gatherings, st = stat(x) || (x.status === 'approved' ? '참여 확정' : '');
+      return '<a class="recrow" href="#program-g' + g.id + '"><div class="em">' + esc(g.emoji || '🎲') + '</div><div class="tt"><b>' + esc(g.title) + '</b><span>' + esc(ymd(x.created_at)) + ' 신청 · ' + esc(st) + '</span></div></a>';
+    }).join('') : '<div class="recempty">아직 신청한 소모임이 없어요.</div>';
+    return '<div style="display:flex;flex-direction:column;gap:18px">' +
+      '<div class="recgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' +
+        [['🌱', rs.filter(function (x) { return x.status === 'approved'; }).length, '참여한 루틴'], ['📸', tc, '총 인증'], ['🎲', gs.filter(function (x) { return x.status === 'approved'; }).length, '참여한 소모임'], ['⭐', myPoints() + 'N', '나다움 포인트']]
+          .map(function (c) { return '<div class="box" style="text-align:center;padding:16px"><div style="font-size:22px">' + c[0] + '</div><div style="font-size:22px;font-weight:800">' + c[1] + '</div><div class="note2">' + c[2] + '</div></div>'; }).join('') + '</div>' +
+      '<div class="recgrid"><div><h3 class="recsub">한끗루틴</h3><div class="reclist">' + rHtml + '</div></div>' +
+      '<div><h3 class="recsub">[ ]소모임</h3><div class="reclist">' + gHtml + '</div><h3 class="recsub" style="margin-top:18px">TMI 프로젝트</h3><div class="recempty">TMI 프로젝트는 준비 중이에요.</div></div></div>' +
+      '<p class="note2">인증 달력·연속 인증·AI 리포트처럼 한끗루틴에만 있는 기록은 <a href="' + ROUTINE_BASE + '?tab=my" style="color:var(--blue-d);font-weight:700">한끗루틴 MY</a>에서 볼 수 있어요.</p></div>';
+  }
+  function recPointsHtml() {
+    var log = state.rec.log;
+    return '<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">' + ptCardHtml('<a class="btn" href="#shop">🎁 상점 가기</a>') +
+      '<h3 class="recsub">포인트 내역</h3><div class="reclist">' + (log.length ? log.slice(0, 100).map(function (l) {
+        var gone = /^포인트 소멸/.test(l.reason || ''), cls = gone ? 'gone' : l.amount < 0 ? 'minus' : 'plus';
+        return '<div class="recrow"><div class="em">' + (gone ? '⏳' : l.amount < 0 ? '🎁' : '➕') + '</div><div class="tt"><b>' + esc(l.reason || '-') + '</b><span>' + esc(ymd(l.created_at)) + '</span></div><div class="amt ' + cls + '">' + (l.amount > 0 ? '+' : '') + l.amount + 'N</div></div>';
+      }).join('') : '<div class="recempty">아직 포인트 내역이 없어요.</div>') + '</div></div>';
+  }
+  function recShopHtml() {
+    var d = state.rec, my = myPoints(), youth = state.profile && state.profile.role === 'youth';
+    var list = d.rewards.length ? d.rewards.map(function (r) {
+      var ok = youth && my >= r.cost && r.stock > 0;
+      return '<div class="rwcard">' + (r.image_url ? '<img src="' + esc(r.image_url) + '" alt="" onerror="this.outerHTML=\'<div class=ph>🎁</div>\'">' : '<div class="ph">🎁</div>') +
+        '<div class="tt"><b>' + esc(r.title) + '</b>' + (r.description ? '<p>' + esc(r.description) + '</p>' : '') + '<div class="cost">' + r.cost + 'N' + (r.stock <= 0 ? ' · 품절' : '') + '</div></div>' +
+        '<button class="btn sm" type="button" data-redeem="' + r.id + '"' + (ok ? '' : ' disabled') + '>교환하기</button></div>';
+    }).join('') : '<div class="recempty">아직 교환할 수 있는 상품이 없어요.</div>';
+    var rd = d.redeems.length ? d.redeems.map(function (x) {
+      var done = x.status === 'fulfilled';
+      return '<div class="recrow"><div class="em">🎁</div><div class="tt"><b>' + esc(x.rewards ? x.rewards.title : '(지워진 상품)') + '</b><span>' + esc(ymd(x.requested_at)) + ' 신청</span></div><span class="stbadge ' + (done ? 'ok' : 'no') + '">' + (done ? '보냈어요' : '준비 중') + '</span></div>';
+    }).join('') : '<div class="recempty">아직 교환한 상품이 없어요.</div>';
+    return '<div style="display:flex;flex-direction:column;gap:14px">' + ptCardHtml('') +
+      (youth ? '' : '<div class="expwarn">상품 교환은 청소년 회원만 할 수 있어요.</div>') +
+      '<div class="recgrid"><div><h3 class="recsub">교환할 수 있는 상품</h3><div class="reclist">' + list + '</div><p class="note2" style="margin-top:10px">교환하면 운영진이 확인한 뒤 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
+      '<div><h3 class="recsub">내 교환 내역</h3><div class="reclist">' + rd + '</div></div></div></div>';
+  }
+  var _rwd = null;
+  function openRedeem(id) {
+    var r = (state.rec.rewards || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    _rwd = r;
+    $('#rwd-desc').innerHTML = '<b>' + esc(r.title) + '</b> · ' + r.cost + 'N이 빠져요.<br>본인 확인을 위해 이름과 생년월일을 한 번 더 적어 주세요.';
+    ['rwd-name', 'rwd-birth', 'rwd-phone'].forEach(function (k) { $('#' + k).value = ''; });
+    $('#rwd-ok').checked = false; $('#rwd-warn').hidden = true; setMsg('rwd-msg', ''); $('#rwd-submit').disabled = false;
+    $('#rwd-dlg').showModal();
+  }
+  function digits(t) { return String(t || '').replace(/\D/g, ''); }
+  function rwdPhoneCheck() {
+    var dd = digits($('#rwd-phone').value), differs = dd.length > 0 && dd !== digits(state.profile && state.profile.phone);
+    $('#rwd-warn').hidden = !differs; if (!differs) $('#rwd-ok').checked = false;
+  }
+  function submitRedeem(e) {
+    e.preventDefault();
+    var p = state.profile || {}, name = $('#rwd-name').value.trim(), bd = $('#rwd-birth').value, ph = digits($('#rwd-phone').value);
+    if (!name || !bd || !ph) return setMsg('rwd-msg', '이름, 생년월일, 휴대폰번호를 모두 적어 주세요.');
+    if (name.replace(/\s/g, '') !== String(p.real_name || '').replace(/\s/g, '') || (p.birth_date && bd !== p.birth_date)) return setMsg('rwd-msg', '이름이나 생년월일이 가입할 때 적은 정보와 달라요. 다시 확인해 주세요.');
+    if (ph.length < 10) return setMsg('rwd-msg', '휴대폰번호를 끝까지 적어 주세요.');
+    if (ph !== digits(p.phone) && !$('#rwd-ok').checked) return setMsg('rwd-msg', '번호가 맞는지 확인하고 「번호가 맞아요」에 체크해 주세요.');
+    var btn = $('#rwd-submit'); btn.disabled = true; setMsg('rwd-msg', '신청하는 중...', true);
+    sb.from('reward_redemptions').insert({ user_id: state.user.id, reward_id: _rwd.id, input_name: name, input_birth: bd, ship_phone: ph }).then(function (res) {
+      if (res.error) { btn.disabled = false; return setMsg('rwd-msg', '교환하지 못했어요: ' + res.error.message); }
+      $('#rwd-dlg').close();
+      alert('교환 신청을 받았어요! ' + ph.slice(0, 3) + '-****-' + ph.slice(-4) + ' 번호로 운영진이 확인한 뒤 보내 드려요.');
+      state.rec = null; renderRecord('shop');
+    });
+  }
+
   /* ── 내 모임 (모임장) — 2026-12-15 유스잇 3-3 ── */
   function loadMyGather() {
     var uid = state.user.id, d = { gs: [], members: [], sessions: [], att: [], names: {} };
@@ -1019,15 +1194,15 @@ var REGION_DATA = {
     var h = (location.hash || '#home').slice(1), view = 'home', arg = null;
     if (h === 'programs') view = 'programs';
     else if (/^program-g?\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
-    else if (h === 'community' || h === 'record') { view = 'soon'; arg = h; }
+    else if (h === 'community') { view = 'soon'; arg = h; }
     else if (h === 'login' || h === 'signup') { view = 'login'; arg = h; }
-    else if (h === 'welcome' || h === 'profile' || h === 'mygather') {
-      view = h;
+    else if (h === 'welcome' || h === 'mygather' || REC_TABS.indexOf(h) >= 0) {
+      view = REC_TABS.indexOf(h) >= 0 ? 'record' : h; if (view === 'record') arg = h;
       if (state.authReady && !state.user) { state.returnTo = '#' + h; view = 'login'; arg = 'login'; }
     }
     $$('.view').forEach(function (v) { v.hidden = v.id !== 'v-' + view; });
     if (view === 'login' && state.user) { view = 'home'; }
-    var navKey = view === 'program' ? 'programs' : view === 'soon' ? arg : view;
+    var navKey = view === 'program' ? 'programs' : view === 'soon' ? arg : view === 'login' && REC_TABS.indexOf(h) >= 0 ? 'record' : view;
     closeMenu();
     $$('#nav a').forEach(function (a) { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (view !== 'program') document.title = '유스-잇 · 학교 밖 청소년 커뮤니티';
@@ -1035,13 +1210,15 @@ var REGION_DATA = {
     else if (view === 'programs') renderPrograms();
     else if (view === 'program') renderDetail(arg);
     else if (view === 'login') renderAuth(arg);
-    else if (view === 'profile') renderProfile();
+    else if (view === 'record') renderRecord(arg);
     else if (view === 'mygather') { state.mg = null; renderMyGather(); }
     else if (view === 'welcome') $('#welcome-h').textContent = '환영해요, ' + ((state.profile && state.profile.name) || '') + '님!';
     else if (view === 'soon') renderSoon(arg);
   }
   var lastHash = null;
   window.addEventListener('hashchange', function () { route(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
+  $('#rwd-form').addEventListener('submit', submitRedeem);
+  $('#rwd-phone').addEventListener('input', rwdPhoneCheck);
 
   document.addEventListener('click', function (e) {
     var mb = e.target.closest('#me-btn');
@@ -1051,6 +1228,8 @@ var REGION_DATA = {
     if (e.target.closest('[data-kakao]')) { kakaoLogin(); return; }
     if (e.target.closest('#btn-policy')) { e.preventDefault(); openPolicy(); return; }
     var rt = e.target.closest('[data-ret]'); if (rt) state.returnTo = rt.dataset.ret;
+    var rdm = e.target.closest('[data-redeem]'); if (rdm && !rdm.disabled) { openRedeem(Number(rdm.dataset.redeem)); return; }
+    if (e.target.closest('#rwd-cancel')) { $('#rwd-dlg').close(); return; }
     var ms = e.target.closest('[data-mgset]');
     if (ms) {
       var upd = { status: ms.dataset.mgset };
@@ -1121,7 +1300,7 @@ var REGION_DATA = {
   if (sb) {
     sb.auth.getSession().then(function (res) { return onSession(res.data && res.data.session); });
     sb.auth.onAuthStateChange(function (event, session) {
-      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; state.gMine = {}; renderTools(); route(); }
+      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; state.gMine = {}; state.rec = null; renderTools(); route(); }
       else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') onSession(session);
     });
   } else { state.authReady = true; renderTools(); }
