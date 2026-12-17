@@ -327,6 +327,18 @@
   footer a { text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .pcard, .btn, .track { transition: none; } .pcard:hover, .btn:hover { transform: none; } .skel { animation: none; } }
 </style>
+<style>
+  /* PC에서 유스-잇 ↔ 한끗루틴(/routine/) 오갈 때 한 사이트처럼(2026-12-17): 위쪽 메뉴는 그대로, 아래 내용만 바뀜.
+     한끗루틴 PC 화면과 같은 조건(1024px 이상 또는 마우스 쓰는 720px 이상)에서만 */
+  @media (min-width: 1024px), (min-width: 720px) and (hover: hover) and (pointer: fine) {
+    @view-transition { navigation: auto; }
+    .top { view-transition-name: yi-top; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+    ::view-transition-group(yi-top) { animation-duration: 0s; }
+  }
+</style>
+<!-- 한끗루틴 링크에 마우스를 올리면 미리 불러와서 바로 뜨게 -->
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/routine/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 
