@@ -1061,7 +1061,7 @@ var REGION_DATA = {
       sb.from('gathering_members').select('gathering_id,status,created_at,gatherings(id,title,emoji,status)').eq('user_id', uid),
       sb.from('nadaeum_log').select('amount,reason,created_at').eq('user_id', uid).order('created_at', { ascending: false }),
       sb.from('rewards').select('*').eq('active', true).order('cost', { ascending: true }),
-      sb.from('reward_redemptions').select('id,status,requested_at,rewards(title)').eq('user_id', uid).order('requested_at', { ascending: false }),
+      sb.from('reward_redemptions').select('id,status,requested_at,fulfilled_at,rewards(title)').eq('user_id', uid).order('requested_at', { ascending: false }),
       sb.from('profiles').select('nadaeum').eq('id', uid).maybeSingle()
     ]).then(function (r) {
       var certs = {};
@@ -1078,6 +1078,21 @@ var REGION_DATA = {
     log.forEach(function (l) { if (l.amount > 0 && new Date(l.created_at).getTime() < cutoff) earn += l.amount; if (l.amount < 0) spent += -l.amount; });
     return Math.max(0, Math.min(bal, earn - spent));
   }
+  /* 발송 회차(2026-12-17, 한끗루틴과 같은 규칙): 1~14일 신청 → 15일, 15일~말일 전날 → 말일, 말일 → 다음 달 15일 (한국 시간) */
+  function shipDate(iso) {
+    var k = new Date(new Date(iso || Date.now()).getTime() + 9 * 3600e3);
+    var y = k.getUTCFullYear(), m = k.getUTCMonth(), d = k.getUTCDate();
+    var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    var t = d < 15 ? new Date(Date.UTC(y, m, 15)) : d < last ? new Date(Date.UTC(y, m, last)) : new Date(Date.UTC(y, m + 1, 15));
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function shipPassed(iso) {
+    var t = shipDate(iso), k = new Date(Date.now() + 9 * 3600e3);
+    return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) > Date.UTC(t.y, t.m - 1, t.d);
+  }
+  function shipMD(iso) { var t = shipDate(iso); return t.m + '/' + t.d; }
+  function shipLabel(iso) { var t = shipDate(iso); return t.m + '월 ' + t.d + '일쯤'; }
+  function kstMD(iso) { var k = new Date(new Date(iso).getTime() + 9 * 3600e3); return (k.getUTCMonth() + 1) + '/' + k.getUTCDate(); }
   function ymd(s) { return String(s || '').slice(0, 10).replace(/-/g, '.'); }
   function renderRecord(tab) {
     tab = tab || 'record';
@@ -1142,18 +1157,18 @@ var REGION_DATA = {
     }).join('') : '<div class="recempty">아직 교환할 수 있는 상품이 없어요.</div>';
     var rd = d.redeems.length ? d.redeems.map(function (x) {
       var done = x.status === 'fulfilled';
-      return '<div class="recrow"><div class="em">🎁</div><div class="tt"><b>' + esc(x.rewards ? x.rewards.title : '(지워진 상품)') + '</b><span>' + esc(ymd(x.requested_at)) + ' 신청</span></div><span class="stbadge ' + (done ? 'ok' : 'no') + '">' + (done ? '보냈어요' : '준비 중') + '</span></div>';
+      return '<div class="recrow"><div class="em">🎁</div><div class="tt"><b>' + esc(x.rewards ? x.rewards.title : '(지워진 상품)') + '</b><span>' + esc(ymd(x.requested_at)) + ' 신청</span></div><span class="stbadge ' + (done ? 'ok' : 'no') + '">' + (done ? '보냈어요' + (x.fulfilled_at ? ' ' + kstMD(x.fulfilled_at) : '') : shipPassed(x.requested_at) ? '곧 보내 드려요' : shipMD(x.requested_at) + '쯤 발송 예정') + '</span></div>';
     }).join('') : '<div class="recempty">아직 교환한 상품이 없어요.</div>';
     return '<div style="display:flex;flex-direction:column;gap:14px">' + ptCardHtml('') +
       (youth ? '' : '<div class="expwarn">상품 교환은 청소년 회원만 할 수 있어요.</div>') +
-      '<div class="recgrid"><div><h3 class="recsub">교환할 수 있는 상품</h3><div class="reclist">' + list + '</div><p class="note2" style="margin-top:10px">교환하면 운영진이 확인한 뒤 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
+      '<div class="recgrid"><div><h3 class="recsub">교환할 수 있는 상품</h3><div class="reclist">' + list + '</div><p class="note2" style="margin-top:10px">📦 상품권은 <b>매달 15일쯤, 말일쯤</b> 두 번 모아서, 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
       '<div><h3 class="recsub">내 교환 내역</h3><div class="reclist">' + rd + '</div></div></div></div>';
   }
   var _rwd = null;
   function openRedeem(id) {
     var r = (state.rec.rewards || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
     _rwd = r;
-    $('#rwd-desc').innerHTML = '<b>' + esc(r.title) + '</b> · ' + r.cost + 'N이 빠져요.<br>본인 확인을 위해 이름과 생년월일을 한 번 더 적어 주세요.';
+    $('#rwd-desc').innerHTML = '<b>' + esc(r.title) + '</b> · ' + r.cost + 'N이 빠져요.<br>본인 확인을 위해 이름과 생년월일을 한 번 더 적어 주세요.<br>📦 상품권은 <b>매달 15일쯤, 말일쯤</b> 두 번 모아서 보내요. 오늘 신청하면 <b>' + shipLabel() + '</b> 보내 드려요.';
     ['rwd-name', 'rwd-birth', 'rwd-phone'].forEach(function (k) { $('#' + k).value = ''; });
     $('#rwd-ok').checked = false; $('#rwd-warn').hidden = true; setMsg('rwd-msg', ''); $('#rwd-submit').disabled = false;
     $('#rwd-dlg').showModal();
@@ -1174,7 +1189,7 @@ var REGION_DATA = {
     sb.from('reward_redemptions').insert({ user_id: state.user.id, reward_id: _rwd.id, input_name: name, input_birth: bd, ship_phone: ph }).then(function (res) {
       if (res.error) { btn.disabled = false; return setMsg('rwd-msg', '교환하지 못했어요: ' + res.error.message); }
       $('#rwd-dlg').close();
-      alert('교환 신청을 받았어요! ' + ph.slice(0, 3) + '-****-' + ph.slice(-4) + ' 번호로 운영진이 확인한 뒤 보내 드려요.');
+      alert('교환 신청을 받았어요! ' + ph.slice(0, 3) + '-****-' + ph.slice(-4) + ' 번호로 ' + shipLabel() + ' 보내 드려요.\n상품권은 매달 15일쯤, 말일쯤 두 번 모아서 보내요.');
       state.rec = null; renderRecord('shop');
     });
   }
