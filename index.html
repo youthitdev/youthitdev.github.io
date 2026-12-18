@@ -661,6 +661,7 @@ var REGION_DATA = {
   function bannerSlide(b, i, n) {
     var href = '', ext = false;
     if (b.link_url === 'shop') href = '#shop';
+    else if (b.link_url === 'signup') href = '#signup';
     else if (b.link_url && /^routine:\d+$/.test(b.link_url)) href = '#program-' + b.link_url.slice(8);
     else if (b.link_url && /^https?:\/\//.test(b.link_url)) { href = b.link_url; ext = true; }
     var img = safeImg(b.image_url);
@@ -677,9 +678,13 @@ var REGION_DATA = {
       (href ? '<a class="btn" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>자세히 보기</a>' : '') + '</div>' +
       art + '</div>';
   }
-  function loadBanners() {
+  function loadBanners(signedIn) {
     return getJSON('banners?select=id,title,body,image_url,link_url,text_color,side_image&active=eq.true&show_on=in.(youthit,both)&order=sort_order.asc&limit=10')
-      .then(function (r) { BANNERS = r || []; }).catch(function () { BANNERS = []; });
+      .then(function (r) {
+        // 회원가입 배너(link_url='signup')는 로그인 안 한 사람에게만, 가입 이벤트 기간(한국 시간 2027-01-31까지)에만
+        var on = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) <= '2027-01-31';
+        BANNERS = (r || []).filter(function (b) { return b.link_url !== 'signup' || (on && !signedIn); });
+      }).catch(function () { BANNERS = []; });
   }
   function renderSlider() {
     var n = slideCount();
@@ -1373,7 +1378,9 @@ var REGION_DATA = {
 
   renderSlider();
   startSlides();
-  loadBanners().then(function () { if (BANNERS.length) { renderSlider(); startSlides(); } });
+  // 로그인 여부를 먼저 확인한 뒤 배너를 불러옴(회원가입 배너는 로그인 안 한 사람에게만)
+  (sb ? sb.auth.getSession().then(function (res) { return !!(res.data && res.data.session); }, function () { return false; }) : Promise.resolve(false))
+    .then(loadBanners).then(function () { if (BANNERS.length) { renderSlider(); startSlides(); } });
   route();
   lastHash = location.hash;
   loadPrograms().then(route);
