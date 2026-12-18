@@ -1340,7 +1340,9 @@ var REGION_DATA = {
   function rvDate(iso) { var d = new Date(iso); return isNaN(d) ? '' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   function renderCommunity() {
     $$('#rv-tabs .tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rvk === state.rvKind)); });
-    $('#rv-write').href = ROUTINE_BASE;
+    // 로그인했으면 한끗루틴 후기 쓰기 화면이 바로 열리게, 아니면 유스-잇 로그인 뒤 커뮤니티로 돌아옴
+    $('#rv-write').href = state.user ? ROUTINE_BASE + '?write=review' : '#login';
+    $('#rv-write').onclick = state.user ? null : function () { state.returnTo = '#community'; };
     var el = $('#rv-list');
     if (!sb) { el.innerHTML = '<div class="empty" style="grid-column:1/-1">후기를 불러오지 못했어요.</div>'; return; }
     if (!state.rv) {
