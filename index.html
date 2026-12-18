@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>유스-잇 · 학교 밖 청소년 커뮤니티</title>
-<meta name="description" content="학교 밖 청소년을 잇고 나답게 성장하는 커뮤니티, 유스-잇. 한끗루틴, [ ]소모임, TMI 프로젝트를 한곳에서 찾아보세요.">
+<meta name="description" content="학교 밖 청소년을 잇고 나답게 성장하는 커뮤니티, 유스-잇. 한끗루틴, [   ] 소모임, TMI 프로젝트를 한곳에서 찾아보세요.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F5F7FD">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='12' y1='50' x2='88' y2='50'%3E%3Cstop offset='0' stop-color='%235B66EA'/%3E%3Cstop offset='1' stop-color='%23F2457E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%23fff'/%3E%3Cpath d='M50 50 C40 34 12 30 12 50 C12 70 40 66 50 50 C60 34 88 30 88 50 C88 70 60 66 50 50 Z' fill='none' stroke='url(%23g)' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='50' r='8.5' fill='%238CC63F' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
@@ -396,12 +396,12 @@
   <section class="view" id="v-programs" hidden>
     <div class="sec">
       <div class="sec-head">
-        <div><h2>프로그램</h2><p>한끗루틴, [ ]소모임, TMI 프로젝트까지. 학교 밖 청소년을 위한 활동을 한곳에서 찾아보세요.</p></div>
+        <div><h2>프로그램</h2><p>한끗루틴, [   ] 소모임, TMI 프로젝트까지. 학교 밖 청소년을 위한 활동을 한곳에서 찾아보세요.</p></div>
       </div>
       <div class="tabs" id="kind-tabs" role="group" aria-label="종류 고르기" style="margin-bottom:24px">
         <button class="tab" type="button" data-kind="all" aria-pressed="true">전체</button>
         <button class="tab" type="button" data-kind="한끗루틴" aria-pressed="false">한끗루틴</button>
-        <button class="tab" type="button" data-kind="[ ]소모임" aria-pressed="false">[ ]소모임</button>
+        <button class="tab" type="button" data-kind="[   ] 소모임" aria-pressed="false">[   ] 소모임</button>
         <button class="tab" type="button" data-kind="TMI 프로젝트" aria-pressed="false">TMI 프로젝트</button>
       </div>
       <div class="cards" id="prog-cards"></div>
@@ -523,7 +523,7 @@
 
   var KINDS = [
     { name: '한끗루틴', tag: '온라인', q: '일상 속 나만의 한 끗을 만들어 가보고 싶다면?', desc: '하루 한 번 사진과 한 줄로 인증해요. 작은 습관을 함께 쌓고, 끗짱이 댓글로 응원해요.', hash: '#작은습관 #성취 #온라인', color: 'blue', icon: 'M5 12l5 5L20 7' },
-    { name: '[ ]소모임', tag: '오프라인', q: '나와 같은 학교 밖 청소년을 만나고 싶다면?', desc: '관심사 하나로 모이는 작은 모임이에요. [ ] 안에 하고 싶은 걸 채워요. 대학생·청년 모임장이 함께해요.', hash: '#만남 #연결 #소모임', color: 'lime', icon: 'M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0' },
+    { name: '[   ] 소모임', tag: '오프라인', q: '나와 같은 학교 밖 청소년을 만나고 싶다면?', desc: '관심사 하나로 모이는 작은 모임이에요. [   ] 안에 하고 싶은 걸 채워요. 대학생·청년 모임장이 함께해요.', hash: '#만남 #연결 #소모임', color: 'lime', icon: 'M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0' },
     { name: 'TMI 프로젝트', tag: '오프라인', q: '나다움을 찾는 프로젝트가 궁금하다면?', desc: '좋아하는 것을 만들고 나누는 프로젝트예요. 창작과 미디어 활동, 지원금까지 함께해요.', hash: '#창작 #미디어 #지원금', color: 'pink', icon: 'M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z' }
   ];
   var NAV = [
@@ -621,7 +621,7 @@ var REGION_DATA = {
     } else if (g.status === 'active') label = '진행 중';
     else label = '끝났어요';
     return {
-      id: 'g' + g.id, gid: g.id, isGathering: true, kind: '[ ]소모임', kindLabel: '소모임', color: 'lime', title: g.title || '소모임', emoji: g.emoji || '🎲',
+      id: 'g' + g.id, gid: g.id, isGathering: true, kind: '[   ] 소모임', kindLabel: '소모임', color: 'lime', title: g.title || '소모임', emoji: g.emoji || '🎲',
       desc: g.description || '', period: g.start_date ? fmtDate(g.start_date) + (g.end_date ? ' ~ ' + fmtShort(g.end_date) : '') : '',
       how: '오프라인' + (g.place ? ' · ' + g.place : ''), place: g.place || '',
       cap: [g.people || 0, g.max_people || 0], open: open, label: label, ing: g.status === 'active',
@@ -1144,7 +1144,7 @@ var REGION_DATA = {
         [['🌱', rs.filter(function (x) { return x.status === 'approved'; }).length, '참여한 루틴'], ['📸', tc, '총 인증'], ['🎲', gs.filter(function (x) { return x.status === 'approved'; }).length, '참여한 소모임'], ['⭐', myPoints() + 'N', '나다움 포인트']]
           .map(function (c) { return '<div class="box" style="text-align:center;padding:16px"><div style="font-size:22px">' + c[0] + '</div><div style="font-size:22px;font-weight:800">' + c[1] + '</div><div class="note2">' + c[2] + '</div></div>'; }).join('') + '</div>' +
       '<div class="recgrid"><div><h3 class="recsub">한끗루틴</h3><div class="reclist">' + rHtml + '</div></div>' +
-      '<div><h3 class="recsub">[ ]소모임</h3><div class="reclist">' + gHtml + '</div><h3 class="recsub" style="margin-top:18px">TMI 프로젝트</h3><div class="recempty">TMI 프로젝트는 준비 중이에요.</div></div></div>' +
+      '<div><h3 class="recsub">[   ] 소모임</h3><div class="reclist">' + gHtml + '</div><h3 class="recsub" style="margin-top:18px">TMI 프로젝트</h3><div class="recempty">TMI 프로젝트는 준비 중이에요.</div></div></div>' +
       '<p class="note2">인증 달력·연속 인증·AI 리포트처럼 한끗루틴에만 있는 기록은 <a href="' + ROUTINE_BASE + '?tab=my" style="color:var(--blue-d);font-weight:700">한끗루틴 MY</a>에서 볼 수 있어요.</p></div>';
   }
   function recPointsHtml() {
