@@ -176,6 +176,21 @@
   .bar4 div { height: 100%; border-radius: 3px; }
   .grp-h { font-size: 17px; font-weight: 700; margin: 6px 0 12px; }
   .grp-h:not(:first-child) { margin-top: 30px; }
+  /* 커뮤니티 — 후기 모음(2026-12-18) */
+  .rvlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .rv { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--ink); text-decoration: none; transition: transform .2s; }
+  .rv:hover { transform: translateY(-3px); }
+  .rv .rvtag { align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--blue-d); background: var(--blue-s); padding: 3px 10px; border-radius: 99px; }
+  .rv .rvtag.lime { color: var(--lime-d); background: var(--lime-s); }
+  .rv .rvwho { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .rv .rvwho b { font-weight: 700; }
+  .rv .rvwho span.d { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .rv .rvav { width: 32px; height: 32px; border-radius: 50%; background: var(--sun); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; overflow: hidden; flex-shrink: 0; }
+  .rv .rvav img { width: 100%; height: 100%; object-fit: cover; }
+  .rv .rvtitle { font-weight: 700; font-size: 15.5px; }
+  .rv .rvtxt { color: #3d425c; font-size: 14px; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .rv .rvimg { width: 100%; height: 190px; object-fit: cover; border-radius: 14px; background: #eceef3; }
+  .rv .rvfoot { display: flex; gap: 14px; color: var(--muted); font-size: 13px; margin-top: auto; padding-top: 4px; }
   .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 22px; padding: 28px 20px; text-align: center; color: var(--muted); }
   .skel { height: 260px; border-radius: 22px; background: linear-gradient(90deg, #EEF0F8 0%, #F7F8FC 50%, #EEF0F8 100%); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
   @keyframes sk { to { background-position: -200% 0; } }
@@ -418,6 +433,22 @@
   </section>
 
   <!-- 아직 준비 중인 메뉴 -->
+  <!-- 커뮤니티: 프로그램 후기 모음 -->
+  <section class="view" id="v-community" hidden>
+    <div class="sec">
+      <div class="sec-head">
+        <div><h2>커뮤니티</h2><p>프로그램에 참여한 친구들이 남긴 후기를 모아 봤어요. 눌러서 좋아요와 댓글도 남겨 보세요.</p></div>
+        <a class="btn sm" id="rv-write" href="#">✏️ 후기 쓰기</a>
+      </div>
+      <div class="tabs" id="rv-tabs" role="group" aria-label="프로그램 고르기" style="margin-bottom:24px">
+        <button class="tab" type="button" data-rvk="all" aria-pressed="true">전체</button>
+        <button class="tab" type="button" data-rvk="routine" aria-pressed="false">한끗루틴</button>
+        <button class="tab" type="button" data-rvk="gathering" aria-pressed="false">[   ] 소모임</button>
+      </div>
+      <div class="rvlist" id="rv-list"></div>
+    </div>
+  </section>
+
   <section class="view" id="v-soon" hidden><div class="gatebox" id="soon"></div></section>
 
   <!-- 로그인 · 가입 (한끗루틴과 같은 계정) -->
@@ -536,7 +567,7 @@
     community: ['커뮤니티는 준비 중이에요', '같은 시간을 지나는 친구들과 이야기하고, 활동 후기를 나누는 곳이 곧 열려요.']
   };
 
-  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {}, isLeader: false, mg: null, rec: null };
+  var state = { kind: 'all', programs: null, loadError: false, user: null, profile: null, authReady: false, returnTo: '', gSessions: {}, gMine: {}, isLeader: false, mg: null, rec: null, rv: null, rvKind: 'all' };
 
   /* 로그인: 한끗루틴(/routine/)과 같은 주소·같은 저장 키라서 로그인 상태가 자동으로 함께 쓰임 */
   var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {
@@ -929,7 +960,7 @@ var REGION_DATA = {
     var uid = session && session.user ? session.user.id : null;
     var changed = uid !== (state.user && state.user.id);
     state.user = session ? session.user : null;
-    if (changed) { state.gMine = {}; state.rec = null; }
+    if (changed) { state.gMine = {}; state.rec = null; state.rv = null; }
     if (!changed && state.authReady) return Promise.resolve();
     return loadProfile().then(function () { state.authReady = true; renderTools(); route(); });
   }
@@ -1266,6 +1297,77 @@ var REGION_DATA = {
   function mgReload() { if (!state.user) return Promise.resolve(); return loadMyGather().then(renderMyGather).catch(function (e) { alert('새로 불러오지 못했어요: ' + (e.message || e)); }); }
   function mgErr(e) { alert('저장하지 못했어요: ' + (e && e.message || e)); mgReload(); }
 
+  /* 커뮤니티 — 한끗루틴 후기(posts.type='review')를 모아 보여 줌. 누르면 한끗루틴의 그 글(?post=번호)로 가서 좋아요·댓글 */
+  var CP_MARK = '/storage/v1/object/public/cert-photos/';
+  var CP_LOCK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380"><rect width="600" height="380" fill="#eceef3"/><text x="300" y="185" font-size="52" text-anchor="middle">🔒</text><text x="300" y="235" font-size="22" fill="#8a8fa3" text-anchor="middle" font-family="sans-serif">로그인하면 사진을 볼 수 있어요</text></svg>');
+  function cpPath(u) { var i = String(u || '').indexOf(CP_MARK); if (i < 0) return null; try { return decodeURIComponent(u.slice(i + CP_MARK.length).split('?')[0]); } catch (e) { return null; } }
+  function loadReviews() {
+    var signed = !!state.user;
+    return sb.from('posts').select('id,author_id,title,content,photo_url,routine_id,created_at').eq('type', 'review').order('created_at', { ascending: false }).limit(60)
+      .then(function (r) {
+        if (r.error) throw r.error;
+        var ps = r.data || [], ids = ps.map(function (p) { return p.id; });
+        var uniq = function (v, i, a) { return v && a.indexOf(v) === i; };
+        var uids = ps.map(function (p) { return p.author_id; }).filter(uniq);
+        var rids = ps.map(function (p) { return p.routine_id; }).filter(uniq);
+        var paths = ps.map(function (p) { return cpPath(p.photo_url); }).filter(Boolean);
+        var none = Promise.resolve({ data: [] });
+        return Promise.all([
+          uids.length ? sb.from('profiles_public').select('id,name').in('id', uids) : none,
+          rids.length ? sb.from('routines_public').select('id,title,emoji').in('id', rids) : none,
+          ids.length ? sb.from('post_likes').select('post_id').in('post_id', ids) : none,
+          ids.length ? sb.from('post_comments').select('post_id').in('post_id', ids) : none,
+          signed && uids.length ? sb.from('profile_avatars').select('id,avatar_url').in('id', uids) : none,
+          signed && paths.length ? sb.storage.from('cert-photos').createSignedUrls(paths, 3600) : none
+        ]).then(function (x) {
+          var nm = {}, rt = {}, lk = {}, cm = {}, av = {}, sg = {};
+          (x[0].data || []).forEach(function (p) { nm[p.id] = p.name; });
+          (x[1].data || []).forEach(function (q) { rt[q.id] = q; });
+          (x[2].data || []).forEach(function (q) { lk[q.post_id] = (lk[q.post_id] || 0) + 1; });
+          (x[3].data || []).forEach(function (q) { cm[q.post_id] = (cm[q.post_id] || 0) + 1; });
+          (x[4].data || []).forEach(function (q) { if (q.avatar_url) av[q.id] = q.avatar_url; });
+          (x[5].data || []).forEach(function (q) { if (q && q.signedUrl && q.path) sg[q.path] = q.signedUrl; });
+          state.rv = ps.map(function (p) {
+            var u = p.photo_url || '', path = cpPath(u), rr = rt[p.routine_id];
+            return { id: p.id, kind: 'routine', tag: '한끗루틴' + (rr ? ' · ' + (rr.emoji ? rr.emoji + ' ' : '') + rr.title : ''),
+              name: nm[p.author_id] || '익명', avatar: av[p.author_id] || '', title: p.title || '', text: p.content || '',
+              photo: !u ? '' : path ? (sg[path] || CP_LOCK) : safeImg(u), date: p.created_at, likes: lk[p.id] || 0, comments: cm[p.id] || 0 };
+          });
+        });
+      });
+  }
+  function rvDate(iso) { var d = new Date(iso); return isNaN(d) ? '' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function renderCommunity() {
+    $$('#rv-tabs .tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rvk === state.rvKind)); });
+    $('#rv-write').href = ROUTINE_BASE;
+    var el = $('#rv-list');
+    if (!sb) { el.innerHTML = '<div class="empty" style="grid-column:1/-1">후기를 불러오지 못했어요.</div>'; return; }
+    if (!state.rv) {
+      el.innerHTML = skeleton(3);
+      // 로그인 확인이 끝난 뒤에 불러옴 — 로그인한 사람은 사진·프로필 사진까지 보이게
+      if (state.authReady && !state.rvLoading) {
+        state.rvLoading = true;
+        loadReviews().then(function () { state.rvLoading = false; if (location.hash === '#community') renderCommunity(); })
+          .catch(function () { state.rvLoading = false; el.innerHTML = '<div class="empty" style="grid-column:1/-1">후기를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; });
+      }
+      return;
+    }
+    var list = state.rv.filter(function (r) { return state.rvKind === 'all' || r.kind === state.rvKind; });
+    if (!list.length) {
+      el.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (state.rvKind === 'gathering' ? '소모임 후기는 곧 모일 거예요.' : '아직 후기가 없어요. 첫 후기를 남겨 주세요!') + '</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (r) {
+      return '<a class="rv" href="' + ROUTINE_BASE + '?post=' + r.id + '">' +
+        '<span class="rvtag' + (r.kind === 'gathering' ? ' lime' : '') + '">' + esc(r.tag) + '</span>' +
+        '<div class="rvwho"><span class="rvav">' + (r.avatar ? '<img src="' + esc(safeImg(r.avatar)) + '" alt="">' : esc(r.name.charAt(0))) + '</span><b>' + esc(r.name) + '</b><span class="d">' + esc(rvDate(r.date)) + '</span></div>' +
+        (r.title ? '<div class="rvtitle">' + esc(r.title) + '</div>' : '') +
+        (r.text ? '<div class="rvtxt">' + esc(r.text) + '</div>' : '') +
+        (r.photo ? '<img class="rvimg" src="' + esc(r.photo) + '" alt="" loading="lazy">' : '') +
+        '<div class="rvfoot"><span>♡ ' + r.likes + '</span><span>💬 ' + r.comments + '</span></div></a>';
+    }).join('');
+  }
+
   function renderSoon(key) {
     var s = SOON[key];
     $('#soon').innerHTML = '<h2>' + esc(s[0]) + '</h2><p>' + esc(s[1]) + '</p><div class="acts"><a class="btn" href="#programs">프로그램 둘러보기</a><a class="btn ghost" href="' + ROUTINE_BASE + '">한끗루틴 가기</a></div>';
@@ -1276,7 +1378,7 @@ var REGION_DATA = {
     var h = (location.hash || '#home').slice(1), view = 'home', arg = null;
     if (h === 'programs') view = 'programs';
     else if (/^program-g?\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
-    else if (h === 'community') { view = 'soon'; arg = h; }
+    else if (h === 'community') view = 'community';
     else if (h === 'login' || h === 'signup') { view = 'login'; arg = h; }
     else if (h === 'welcome' || h === 'mygather' || REC_TABS.indexOf(h) >= 0) {
       view = REC_TABS.indexOf(h) >= 0 ? 'record' : h; if (view === 'record') arg = h;
@@ -1296,6 +1398,7 @@ var REGION_DATA = {
     else if (view === 'mygather') { state.mg = null; renderMyGather(); }
     else if (view === 'welcome') $('#welcome-h').textContent = '환영해요, ' + ((state.profile && state.profile.name) || '') + '님!';
     else if (view === 'soon') renderSoon(arg);
+    else if (view === 'community') renderCommunity();
   }
   var lastHash = null;
   window.addEventListener('hashchange', function () { route(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
@@ -1354,6 +1457,8 @@ var REGION_DATA = {
       });
       return;
     }
+    var rk = e.target.closest('[data-rvk]');
+    if (rk) { state.rvKind = rk.dataset.rvk; renderCommunity(); return; }
     var t = e.target.closest('[data-kind],[data-kindgo],[data-sl],[data-sd]');
     if (!t) return;
     if (t.dataset.kind) { state.kind = t.dataset.kind; renderPrograms(); }
@@ -1385,7 +1490,7 @@ var REGION_DATA = {
   if (sb) {
     sb.auth.getSession().then(function (res) { return onSession(res.data && res.data.session); });
     sb.auth.onAuthStateChange(function (event, session) {
-      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; state.gMine = {}; state.rec = null; renderTools(); route(); }
+      if (event === 'SIGNED_OUT') { state.user = null; state.profile = null; state.gMine = {}; state.rec = null; state.rv = null; renderTools(); route(); }
       else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') onSession(session);
     });
   } else { state.authReady = true; renderTools(); }
