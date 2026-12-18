@@ -421,6 +421,8 @@
   <!-- 로그인 · 가입 (한끗루틴과 같은 계정) -->
   <section class="view" id="v-login" hidden>
     <div class="authwrap">
+      <!-- 신규 가입 이벤트(한끗루틴 2026-12-18b, 2027-01-31까지) — 기간이 지나면 스크립트가 지움 -->
+      <div class="notice" id="signup-event" style="background:#FFF3CC;font-weight:700;color:#3D3DC8;text-align:center;margin-bottom:12px">🎉 1월 31일까지 가입하면 <span style="white-space:nowrap">나다움 +50N!</span><div style="font-size:12.5px;font-weight:500;color:var(--muted)">모은 포인트는 내 기록 › 상점에서 상품으로 바꿀 수 있어요</div></div>
       <div class="tabs" role="group" aria-label="로그인 또는 가입">
         <a class="tab" href="#login" id="tab-login" aria-pressed="true">로그인</a>
         <a class="tab" href="#signup" id="tab-signup" aria-pressed="false">가입하기</a>
@@ -1093,6 +1095,7 @@ var REGION_DATA = {
   function shipMD(iso) { var t = shipDate(iso); return t.m + '/' + t.d; }
   function shipLabel(iso) { var t = shipDate(iso); return t.m + '월 ' + t.d + '일쯤'; }
   function kstMD(iso) { var k = new Date(new Date(iso).getTime() + 9 * 3600e3); return (k.getUTCMonth() + 1) + '/' + k.getUTCDate(); }
+  (function () { var k = new Date(Date.now() + 9 * 3600e3); if (k.toISOString().slice(0, 10) > '2027-01-31') { var el = document.getElementById('signup-event'); if (el) el.remove(); } })();
   function ymd(s) { return String(s || '').slice(0, 10).replace(/-/g, '.'); }
   function renderRecord(tab) {
     tab = tab || 'record';
