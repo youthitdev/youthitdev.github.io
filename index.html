@@ -662,7 +662,7 @@ var REGION_DATA = {
     var href = '', ext = false;
     if (b.link_url === 'shop') href = '#shop';
     else if (b.link_url === 'signup') href = '#signup';
-    else if (b.link_url && /^routine:\d+$/.test(b.link_url)) href = '#program-' + b.link_url.slice(8);
+    else if (b.link_url && /^routine:\d+$/.test(b.link_url)) href = ROUTINE_BASE + '?routine=' + b.link_url.slice(8);
     else if (b.link_url && /^https?:\/\//.test(b.link_url)) { href = b.link_url; ext = true; }
     var img = safeImg(b.image_url);
     var color = ['', 'lime', 'pink'][Math.abs(b.id || 0) % 3];
@@ -764,7 +764,7 @@ var REGION_DATA = {
     return '';
   }
   function cardHtml(p) {
-    return '<a class="pcard' + (p.isGathering ? ' lime' : '') + '" href="#program-' + p.id + '">' +
+    return '<a class="pcard' + (p.isGathering ? ' lime' : '') + '" href="' + (p.isGathering ? '#program-' + p.id : ROUTINE_BASE + '?routine=' + p.id) + '">' +
       '<div class="rc-cover">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' + (p.emoji ? '<span class="emo">' + esc(p.emoji) + '</span>' : '') : '<span class="noimg">' + esc(p.emoji || '🌱') + '</span>') +
       '<span class="kindb">' + esc(p.kindLabel || p.kind) + '</span><span class="ppl">👤 ' + p.cap[0] + '명</span></div>' +
       '<div class="pbody"><div class="host">' + hostLogo(p, 24) + '<span>' + esc(hostName(p)) + '</span></div>' +
