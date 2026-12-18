@@ -326,6 +326,8 @@
   footer b { font-family: var(--f-head); font-weight: 400; font-size: 20px; color: var(--blue); }
   footer a { text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .pcard, .btn, .track { transition: none; } .pcard:hover, .btn:hover { transform: none; } .skel { animation: none; } }
+  .authswitch{margin:14px 0 0;text-align:center;font-size:14px;color:var(--muted,#6b6f86)}
+  .authswitch a{margin-left:4px;font-weight:700;color:var(--blue-d);text-decoration:underline}
 </style>
 <style>
   /* PC에서 유스-잇 ↔ 한끗루틴(/routine/) 오갈 때 한 사이트처럼(2026-12-17): 위쪽 메뉴는 그대로, 아래 내용만 바뀜.
@@ -423,10 +425,6 @@
     <div class="authwrap">
       <!-- 신규 가입 이벤트(한끗루틴 2026-12-18b, 2027-01-31까지) — 기간이 지나면 스크립트가 지움 -->
       <div class="notice" id="signup-event" style="background:#FFF3CC;font-weight:700;color:#3D3DC8;text-align:center;margin-bottom:12px">🎉 1월 31일까지 가입하면 <span style="white-space:nowrap">나다움 +50N!</span><div style="font-size:12.5px;font-weight:500;color:var(--muted)">모은 포인트는 내 기록 › 상점에서 상품으로 바꿀 수 있어요</div></div>
-      <div class="tabs" role="group" aria-label="로그인 또는 가입">
-        <a class="tab" href="#login" id="tab-login" aria-pressed="true">로그인</a>
-        <a class="tab" href="#signup" id="tab-signup" aria-pressed="false">가입하기</a>
-      </div>
       <form class="wform" id="login-form" novalidate>
         <h3>다시 만나서 반가워요</h3>
         <label for="li-mail">이메일<input type="email" id="li-mail" placeholder="example@email.com" autocomplete="username" inputmode="email"></label>
@@ -435,6 +433,7 @@
         <button class="btn kakao" type="button" data-kakao="1">💬 카카오로 시작하기</button>
         <p class="fmsg" id="li-msg" role="status"></p>
         <small>한끗루틴에서 쓰던 계정으로 그대로 로그인해요. <button class="linkbtn" type="button" id="btn-reset">비밀번호를 잊었어요</button></small>
+        <p class="authswitch">아직 회원이 아니신가요? <a href="#signup">가입하기</a></p>
       </form>
       <form class="wform" id="signup-form" novalidate hidden>
         <h3>유스-잇에 가입해요</h3>
@@ -458,6 +457,7 @@
         <button class="btn kakao" type="button" data-kakao="1">💬 카카오로 시작하기</button>
         <p class="fmsg" id="su-msg" role="status"></p>
         <small>카카오로 시작하면 기본 정보는 다음 화면에서 입력해요. 끗짱으로 가입하려면 <a href="/routine/" style="text-decoration:underline">한끗루틴</a>에서 가입해 주세요.</small>
+        <p class="authswitch">이미 계정이 있나요? <a href="#login">로그인</a></p>
       </form>
     </div>
   </section>
@@ -947,8 +947,6 @@ var REGION_DATA = {
   function renderAuth(tab) {
     $('#login-form').hidden = tab !== 'login';
     $('#signup-form').hidden = tab !== 'signup';
-    $('#tab-login').setAttribute('aria-pressed', String(tab === 'login'));
-    $('#tab-signup').setAttribute('aria-pressed', String(tab === 'signup'));
     if (tab === 'signup' && !$('#su-sido').options.length) fillSido($('#su-sido'), '');
   }
   function afterLogin() { var to = state.returnTo || '#home'; state.returnTo = ''; location.hash = to; }
