@@ -330,6 +330,33 @@
   .rwcard .tt { flex: 1; min-width: 0; } .rwcard .tt b { font-size: 15px; } .rwcard .tt p { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
   .rwcard .cost { color: var(--blue-d); font-weight: 800; font-size: 14px; margin-top: 4px; }
   .rwcard .btn[disabled] { background: #E6E9F4; color: #999; box-shadow: none; cursor: not-allowed; }
+  /* 상점(2026-12-18) — PC에서 너무 넓지 않게 가운데 980px, 상품은 쇼핑몰처럼 사진 큰 카드로 */
+  .shopwrap { max-width: 980px; display: flex; flex-direction: column; gap: 22px; }
+  .shophead { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  @media (max-width: 760px) { .shophead { grid-template-columns: minmax(0, 1fr); } }
+  .shoppt { background: linear-gradient(135deg, #3D3DC8, #5B66EA); color: #fff; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .shoppt .lbl { font-size: 13px; opacity: .85; }
+  .shoppt .num { font-size: 32px; font-weight: 800; line-height: 1.15; }
+  .shoppt .exp { font-size: 12.5px; background: rgba(255,255,255,.18); border-radius: 8px; padding: 4px 8px; align-self: flex-start; margin-top: 4px; }
+  .shoppt a { color: #fff; font-size: 13px; font-weight: 700; opacity: .9; margin-top: auto; padding-top: 6px; }
+  .shopearn { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px 20px; font-size: 13.5px; color: var(--muted); }
+  .shopearn b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 8px; }
+  .shopearn ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; }
+  .shopearn li::before { content: '· '; }
+  .shopgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  .prod { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+  .prod:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(31,36,64,.08); }
+  .prod .pimg { aspect-ratio: 1 / 1; background: #F3F5FC; display: flex; align-items: center; justify-content: center; position: relative; }
+  .prod .pimg img { width: 78%; height: 78%; object-fit: contain; }
+  .prod .pimg .ph { font-size: 64px; }
+  .prod .pimg .soldout { position: absolute; inset: 0; background: rgba(255,255,255,.7); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #666; font-size: 18px; }
+  .prod .pinfo { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .prod .pinfo b { font-size: 15.5px; }
+  .prod .pinfo p { font-size: 13px; color: var(--muted); margin: 0; }
+  .prod .pcost { font-size: 20px; font-weight: 800; color: var(--blue-d); margin-top: 2px; }
+  .prod .pneed { font-size: 12.5px; color: var(--muted); }
+  .prod .btn { margin-top: 10px; width: 100%; }
+  .prod .btn[disabled] { background: #E6E9F4; color: #999; box-shadow: none; cursor: not-allowed; transform: none; }
   .rwdwarn { background: #FFF3CD; color: #856404; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.6; }
   .recsub { font-size: 16px; margin: 4px 0 10px; }
   .stbadge { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 12px; border-radius: 99px; }
@@ -517,7 +544,7 @@
     <div class="sec">
       <div class="sec-head"><div><h2>내 기록</h2><p>한끗루틴·소모임에서 한 활동과 나다움 포인트, 상점, 내 정보를 한곳에서 봐요.</p></div></div>
       <nav class="tabs rectabs" id="rec-tabs" aria-label="내 기록 메뉴">
-        <a class="tab" href="#record" data-rt="record">활동</a><a class="tab" href="#points" data-rt="points">포인트</a><a class="tab" href="#shop" data-rt="shop">상점</a><a class="tab" href="#profile" data-rt="profile">내 정보</a>
+        <a class="tab" href="#record" data-rt="record">활동</a><a class="tab" href="#points" data-rt="points">포인트</a><a class="tab" href="#profile" data-rt="profile">내 정보</a>
       </nav>
       <div class="recpane" id="rec-record"></div>
       <div class="recpane" id="rec-points" hidden></div>
@@ -1137,6 +1164,10 @@ var REGION_DATA = {
     tab = tab || 'record';
     $$('#rec-tabs a').forEach(function (a) { if (a.dataset.rt === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $$('.recpane').forEach(function (p) { p.hidden = p.id !== (tab === 'profile' ? 'prof-body' : 'rec-' + tab); });
+    var isShop = tab === 'shop';
+    $('#v-record .sec-head h2').textContent = isShop ? '상점' : '내 기록';
+    $('#v-record .sec-head p').textContent = isShop ? '모은 나다움 포인트로 상품을 바꿔요.' : '한끗루틴·소모임에서 한 활동과 나다움 포인트, 내 정보를 한곳에서 봐요.';
+    $('#rec-tabs').hidden = isShop;
     if (!state.user) return;
     if (tab === 'profile') { renderProfile(); return; }
     var el = $('#rec-' + tab);
@@ -1187,21 +1218,27 @@ var REGION_DATA = {
       }).join('') : '<div class="recempty">아직 포인트 내역이 없어요.</div>') + '</div></div>';
   }
   function recShopHtml() {
-    var d = state.rec, my = myPoints(), youth = state.profile && state.profile.role === 'youth';
+    var d = state.rec, my = myPoints(), youth = state.profile && state.profile.role === 'youth', ex = expiring30(d.log);
     var list = d.rewards.length ? d.rewards.map(function (r) {
-      var ok = youth && my >= r.cost && r.stock > 0;
-      return '<div class="rwcard">' + (r.image_url ? '<img src="' + esc(r.image_url) + '" alt="" onerror="this.outerHTML=\'<div class=ph>🎁</div>\'">' : '<div class="ph">🎁</div>') +
-        '<div class="tt"><b>' + esc(r.title) + '</b>' + (r.description ? '<p>' + esc(r.description) + '</p>' : '') + '<div class="cost">' + r.cost + 'N' + (r.stock <= 0 ? ' · 품절' : '') + '</div></div>' +
-        '<button class="btn sm" type="button" data-redeem="' + r.id + '"' + (ok ? '' : ' disabled') + '>교환하기</button></div>';
-    }).join('') : '<div class="recempty">아직 교환할 수 있는 상품이 없어요.</div>';
+      var sold = r.stock <= 0, ok = youth && my >= r.cost && !sold;
+      var need = !sold && youth && my < r.cost ? '<div class="pneed">' + (r.cost - my) + 'N 더 모으면 바꿀 수 있어요</div>' : '';
+      return '<div class="prod"><div class="pimg">' + (r.image_url ? '<img src="' + esc(r.image_url) + '" alt="" onerror="this.outerHTML=\'<span class=ph>🎁</span>\'">' : '<span class="ph">🎁</span>') +
+        (sold ? '<div class="soldout">품절</div>' : '') + '</div>' +
+        '<div class="pinfo"><b>' + esc(r.title) + '</b>' + (r.description ? '<p>' + esc(r.description) + '</p>' : '') +
+        '<div class="pcost">' + r.cost + 'N</div>' + need +
+        '<button class="btn sm" type="button" data-redeem="' + r.id + '"' + (ok ? '' : ' disabled') + '>' + (sold ? '품절' : '교환하기') + '</button></div></div>';
+    }).join('') : '<div class="recempty" style="grid-column:1/-1">아직 교환할 수 있는 상품이 없어요.</div>';
     var rd = d.redeems.length ? d.redeems.map(function (x) {
       var done = x.status === 'fulfilled';
       return '<div class="recrow"><div class="em">🎁</div><div class="tt"><b>' + esc(x.rewards ? x.rewards.title : '(지워진 상품)') + '</b><span>' + esc(ymd(x.requested_at)) + ' 신청</span></div><span class="stbadge ' + (done ? 'ok' : 'no') + '">' + (done ? '보냈어요' + (x.fulfilled_at ? ' ' + kstMD(x.fulfilled_at) : '') : shipPassed(x.requested_at) ? '곧 보내 드려요' : shipMD(x.requested_at) + '쯤 발송 예정') + '</span></div>';
     }).join('') : '<div class="recempty">아직 교환한 상품이 없어요.</div>';
-    return '<div style="display:flex;flex-direction:column;gap:14px">' + ptCardHtml('') +
+    return '<div class="shopwrap">' +
+      '<div class="shophead"><div class="shoppt"><div class="lbl">내 나다움 포인트</div><div class="num">' + my + 'N</div>' +
+        (ex > 0 ? '<div class="exp">⏳ ' + ex + 'N이 한 달 안에 사라져요</div>' : '') + '<a href="#points">포인트 내역 보기 ›</a></div>' +
+      '<div class="shopearn"><b>나다움 포인트 모으는 법</b><ul><li>한끗루틴 완주 기준 채우면 인증 1회당 +10N</li><li>후기 +20N</li><li>댓글 +1N (하루 5번)</li><li>만족도 조사 +10N</li><li>소모임 출석</li><li>쌓인 지 3개월 뒤 사라져요</li></ul></div></div>' +
       (youth ? '' : '<div class="expwarn">상품 교환은 청소년 회원만 할 수 있어요.</div>') +
-      '<div class="recgrid"><div><h3 class="recsub">교환할 수 있는 상품</h3><div class="reclist">' + list + '</div><p class="note2" style="margin-top:10px">📦 상품권은 <b>매달 15일쯤, 말일쯤</b> 두 번 모아서, 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
-      '<div><h3 class="recsub">내 교환 내역</h3><div class="reclist">' + rd + '</div></div></div></div>';
+      '<div><h3 class="recsub">상품</h3><div class="shopgrid">' + list + '</div><p class="note2" style="margin-top:12px">📦 상품권은 <b>매달 15일쯤, 말일쯤</b> 두 번 모아서, 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
+      '<div style="max-width:620px"><h3 class="recsub">내 교환 내역</h3><div class="reclist">' + rd + '</div></div></div>';
   }
   var _rwd = null;
   function openRedeem(id) {
