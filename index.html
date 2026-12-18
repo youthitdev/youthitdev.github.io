@@ -559,10 +559,11 @@
   ];
   var NAV = [
     ['home', '홈', 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
+    ['routine', '한끗루틴', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', '/routine/'],
     ['programs', '프로그램', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-    ['community', '커뮤니티', 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'],
-    ['record', '내 기록', 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6']
+    ['community', '커뮤니티', 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z']
   ];
+  // 「내 기록」은 메뉴에서 빼고 내 프로필(이름) 누르면 나오는 메뉴에서 들어감(2026-12-18)
   var SOON = {
     community: ['커뮤니티는 준비 중이에요', '같은 시간을 지나는 친구들과 이야기하고, 활동 후기를 나누는 곳이 곧 열려요.']
   };
@@ -682,7 +683,7 @@ var REGION_DATA = {
   }
 
   /* 메뉴 */
-  $('#nav').innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '" data-nav="' + n[0] + '">' + svg(n[2], 20) + '<span>' + n[1] + '</span></a>'; }).join('');
+  $('#nav').innerHTML = NAV.map(function (n) { return '<a href="' + (n[3] || '#' + n[0]) + '" data-nav="' + n[0] + '">' + svg(n[2], 20) + '<span>' + n[1] + '</span></a>'; }).join('');
 
   /* 홈 슬라이드 */
   var slideIdx = 0, slideTimer = null, slideHover = false, BANNERS = [];
