@@ -39,6 +39,7 @@
   .fin-list:empty { display: none; }
   .fin { position: relative; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg,#2E33BC,#4B50D4); color: #fff; }
   .fin .t { font-size: 15px; font-weight: 700; padding-right: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fin .pd { font-size: 12.5px; opacity: .92; margin-top: 4px; }
   .fin .bs { display: flex; gap: 8px; margin-top: 10px; }
   .fin .bs a, .fin .bs span { flex: 1; text-align: center; font-size: 13px; font-weight: 700; padding: 10px 6px; border-radius: 10px; }
   .fin .bs a { background: #fff; color: #2E33BC; }
@@ -883,12 +884,14 @@ var REGION_DATA = {
       sb.from('routine_participants').select('routine_id,approved_at,duration_days,routines(id,title,end_date,is_free,archived)').eq('user_id', uid).eq('status', 'approved'),
       sb.from('routine_surveys').select('routine_id').eq('user_id', uid),
       sb.from('posts').select('routine_id').eq('author_id', uid).eq('type', 'review'),
-      sb.from('certifications').select('routine_id').eq('user_id', uid).gte('created_at', new Date(today + 'T00:00:00').toISOString())
+      sb.from('certifications').select('routine_id').eq('user_id', uid).gte('created_at', new Date(today + 'T00:00:00').toISOString()),
+      sb.from('nadaeum_pending').select('routine_id,amount').eq('user_id', uid).eq('status', 'pending')
     ]).then(function (res) {
       if (!state.user || state.user.id !== uid) return;
       var sv = (res[1].data || []).map(function (x) { return x.routine_id; });
       var rv = (res[2].data || []).map(function (x) { return x.routine_id; });
       var ct = (res[3].data || []).map(function (x) { return x.routine_id; });
+      var pend = {}; (res[4].data || []).forEach(function (x) { pend[x.routine_id] = (pend[x.routine_id] || 0) + x.amount; });
       state.fin = (res[0].data || []).map(function (p) {
         var r = p.routines; if (!r || r.archived) return null;
         var end = r.is_free ? (p.approved_at ? addDays(p.approved_at.slice(0, 10), (p.duration_days || 1) - 1) : null) : r.end_date;
@@ -897,7 +900,7 @@ var REGION_DATA = {
         if (!ok) return null;
         var done = { rv: rv.indexOf(r.id) >= 0, sv: sv.indexOf(r.id) >= 0 };
         if (done.rv && done.sv) return null;
-        return { id: r.id, title: r.title, rv: done.rv, sv: done.sv };
+        return { id: r.id, title: r.title, rv: done.rv, sv: done.sv, pend: done.sv ? 0 : (pend[r.id] || 0) };
       }).filter(Boolean);
     }).catch(function () { state.fin = []; });
   }
@@ -907,9 +910,10 @@ var REGION_DATA = {
     var list = uid ? (state.fin || []).filter(function (f) { return h.indexOf(uid + ':' + f.id) < 0; }) : [];
     el.innerHTML = list.map(function (f) {
       return '<div class="fin"><button class="x" type="button" data-fin="' + f.id + '" aria-label="닫기">✕</button>' +
-        '<div class="t">🏅 ' + esc(f.title) + '</div><div class="bs">' +
+        '<div class="t">🏅 ' + esc(f.title) + '</div>' +
+        (f.pend ? '<div class="pd">🎁 이 루틴에서 모은 <b>' + f.pend + 'N</b>이 기다리고 있어요</div>' : '') + '<div class="bs">' +
         (f.rv ? '<span>✓ 후기 완료</span>' : '<a href="' + ROUTINE_BASE + '?write=review&rid=' + f.id + '">✍️ 후기 +20N</a>') +
-        (f.sv ? '<span>✓ 만족도 완료</span>' : '<a href="' + ROUTINE_BASE + '?survey=' + f.id + '">📋 만족도 +10N</a>') +
+        (f.sv ? '<span>✓ 만족도 완료</span>' : '<a href="' + ROUTINE_BASE + '?survey=' + f.id + '">📋 만족도 ' + (f.pend ? (f.pend + 10) + 'N 받기' : '+10N') + '</a>') +
         '</div></div>';
     }).join('');
   }
