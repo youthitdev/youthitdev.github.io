@@ -34,6 +34,22 @@
   a { color: inherit; text-decoration: none; }
   button { font: inherit; cursor: pointer; color: inherit; }
   img { max-width: 100%; display: block; }
+  /* 루틴 마무리 카드(한끗루틴 홈·인증 탭과 같은 모양) */
+  .fin-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; }
+  .fin-list:empty { display: none; }
+  .fin { position: relative; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg,#2E33BC,#4B50D4); color: #fff; }
+  .fin .t { font-size: 15px; font-weight: 700; padding-right: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fin .bs { display: flex; gap: 8px; margin-top: 10px; }
+  .fin .bs a, .fin .bs span { flex: 1; text-align: center; font-size: 13px; font-weight: 700; padding: 10px 6px; border-radius: 10px; }
+  .fin .bs a { background: #fff; color: #2E33BC; }
+  .fin .bs span { background: rgba(255,255,255,.25); color: rgba(255,255,255,.85); }
+  .fin .x { position: absolute; top: 2px; right: 2px; width: 34px; height: 34px; border: 0; background: none; color: rgba(255,255,255,.7); font-size: 13px; line-height: 1; padding: 0; cursor: pointer; }
+  .fin-pop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+  .fin-pop > div { background: #fff; width: 300px; border-radius: 18px; padding: 22px 20px 16px; text-align: center; }
+  .fin-pop b { display: block; font-size: 16px; color: #222; }
+  .fin-pop p { font-size: 13px; color: #777; margin: 8px 0 0; line-height: 1.5; }
+  .fin-pop .row { display: flex; gap: 8px; margin-top: 18px; }
+  .fin-pop button { flex: 1; padding: 12px; border-radius: 12px; border: 0; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
   :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
   [hidden] { display: none !important; }
 
@@ -293,6 +309,8 @@
   .wform .btn { width: 100%; }
   .formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .btn.kakao { background: #FEE500; color: #191919; box-shadow: none; }
+  .btn.google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .native-app .btn.google { display: none !important; }
   .fmsg { font-size: 13.5px; text-align: center; min-height: 1.2em; color: var(--pink-d); }
   .fmsg.ok { color: var(--lime-d); }
   .welcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px; }
@@ -408,6 +426,7 @@
           <button class="sbtn" type="button" data-sl="1" aria-label="다음 소개">›</button>
         </div>
       </div>
+      <div class="fin-list" id="home-finish"></div>
     </div>
 
     <div class="sec">
@@ -489,6 +508,7 @@
         <label for="li-pw">비밀번호<input type="password" id="li-pw" placeholder="비밀번호" autocomplete="current-password"></label>
         <button class="btn" type="submit">로그인</button>
         <button class="btn kakao" type="button" data-kakao="1">💬 카카오로 시작하기</button>
+        <button class="btn google" type="button" data-google="1"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> 구글로 시작하기</button>
         <p class="fmsg" id="li-msg" role="status"></p>
         <small>한끗루틴에서 쓰던 계정으로 그대로 로그인해요. <button class="linkbtn" type="button" id="btn-reset">비밀번호를 잊었어요</button></small>
         <p class="authswitch">아직 회원이 아니신가요? <a href="#signup">가입하기</a></p>
@@ -513,8 +533,9 @@
         <label class="chk" for="su-mkt"><input type="checkbox" id="su-mkt"><span>[선택] 마케팅 정보 수신에 동의해요.</span></label>
         <button class="btn" type="submit">가입하기</button>
         <button class="btn kakao" type="button" data-kakao="1">💬 카카오로 시작하기</button>
+        <button class="btn google" type="button" data-google="1"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> 구글로 시작하기</button>
         <p class="fmsg" id="su-msg" role="status"></p>
-        <small>카카오로 시작하면 기본 정보는 다음 화면에서 입력해요. 끗짱으로 가입하려면 <a href="/routine/" style="text-decoration:underline">한끗루틴</a>에서 가입해 주세요.</small>
+        <small>카카오·구글로 시작하면 기본 정보는 다음 화면에서 입력해요. 끗짱으로 가입하려면 <a href="/routine/" style="text-decoration:underline">한끗루틴</a>에서 가입해 주세요.</small>
         <p class="authswitch">이미 계정이 있나요? <a href="#login">로그인</a></p>
       </form>
     </div>
@@ -846,7 +867,69 @@ var REGION_DATA = {
     op.innerHTML = open.length ? open.slice(0, 3).map(cardHtml).join('') : PREP;
     rn.innerHTML = run.slice(0, 3).map(cardHtml).join('');
     $('#home-run-sec').hidden = !run.length;
+    renderFinish();
   }
+
+  /* 루틴 마무리 카드 — 마지막 날(그날 인증 뒤)부터 6일 더, 후기 +20N·만족도 +10N. ✕로 닫으면 한끗루틴과 같이 숨김(같은 주소라 저장소 공유) */
+  var FIN_KEY = 'hk_finish_hidden';
+  function finHidden() { try { return JSON.parse(localStorage.getItem(FIN_KEY) || '[]'); } catch (e) { return []; } }
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function addDays(s, n) { var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+  function loadFinish() {
+    var uid = state.user && state.user.id;
+    if (!uid || !state.profile || state.profile.role !== 'youth') { state.fin = []; return Promise.resolve(); }
+    var today = ymd(new Date());
+    return Promise.all([
+      sb.from('routine_participants').select('routine_id,approved_at,duration_days,routines(id,title,end_date,is_free,archived)').eq('user_id', uid).eq('status', 'approved'),
+      sb.from('routine_surveys').select('routine_id').eq('user_id', uid),
+      sb.from('posts').select('routine_id').eq('author_id', uid).eq('type', 'review'),
+      sb.from('certifications').select('routine_id').eq('user_id', uid).gte('created_at', new Date(today + 'T00:00:00').toISOString())
+    ]).then(function (res) {
+      if (!state.user || state.user.id !== uid) return;
+      var sv = (res[1].data || []).map(function (x) { return x.routine_id; });
+      var rv = (res[2].data || []).map(function (x) { return x.routine_id; });
+      var ct = (res[3].data || []).map(function (x) { return x.routine_id; });
+      state.fin = (res[0].data || []).map(function (p) {
+        var r = p.routines; if (!r || r.archived) return null;
+        var end = r.is_free ? (p.approved_at ? addDays(p.approved_at.slice(0, 10), (p.duration_days || 1) - 1) : null) : r.end_date;
+        if (!end) return null;
+        var ok = today === end ? ct.indexOf(r.id) >= 0 : (today > end && today <= addDays(end, 6));
+        if (!ok) return null;
+        var done = { rv: rv.indexOf(r.id) >= 0, sv: sv.indexOf(r.id) >= 0 };
+        if (done.rv && done.sv) return null;
+        return { id: r.id, title: r.title, rv: done.rv, sv: done.sv };
+      }).filter(Boolean);
+    }).catch(function () { state.fin = []; });
+  }
+  function renderFinish() {
+    var el = $('#home-finish'); if (!el) return;
+    var uid = state.user && state.user.id, h = finHidden();
+    var list = uid ? (state.fin || []).filter(function (f) { return h.indexOf(uid + ':' + f.id) < 0; }) : [];
+    el.innerHTML = list.map(function (f) {
+      return '<div class="fin"><button class="x" type="button" data-fin="' + f.id + '" aria-label="닫기">✕</button>' +
+        '<div class="t">🏅 ' + esc(f.title) + '</div><div class="bs">' +
+        (f.rv ? '<span>✓ 후기 완료</span>' : '<a href="' + ROUTINE_BASE + '?write=review&rid=' + f.id + '">✍️ 후기 +20N</a>') +
+        (f.sv ? '<span>✓ 만족도 완료</span>' : '<a href="' + ROUTINE_BASE + '?survey=' + f.id + '">📋 만족도 +10N</a>') +
+        '</div></div>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fin]'); if (!b) return;
+    var id = +b.dataset.fin, uid = state.user && state.user.id; if (!uid) return;
+    var pop = document.createElement('div'); pop.className = 'fin-pop';
+    pop.innerHTML = '<div role="dialog" aria-modal="true"><b>이 카드를 닫을까요?</b><p>닫으면 다시 안 보여요.<br>후기·만족도는 한끗루틴 루틴 상세에서 낼 수 있어요.</p>' +
+      '<div class="row"><button type="button" data-a="no" style="background:#f0f0f3;color:#555">취소</button><button type="button" data-a="yes" style="background:#2E33BC;color:#fff">닫기</button></div></div>';
+    pop.addEventListener('click', function (ev) {
+      var a = ev.target.dataset && ev.target.dataset.a;
+      if (ev.target !== pop && !a) return;
+      pop.remove();
+      if (a !== 'yes') return;
+      var h = finHidden(), k = uid + ':' + id;
+      if (h.indexOf(k) < 0) { h.push(k); localStorage.setItem(FIN_KEY, JSON.stringify(h.slice(-50))); }
+      renderFinish();
+    });
+    document.body.appendChild(pop);
+  });
   function renderPrograms() {
     $$('#kind-tabs .tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind)); });
     var el = $('#prog-cards'), empty = $('#prog-empty');
@@ -991,7 +1074,7 @@ var REGION_DATA = {
     state.user = session ? session.user : null;
     if (changed) { state.gMine = {}; state.rec = null; state.rv = null; }
     if (!changed && state.authReady) return Promise.resolve();
-    return loadProfile().then(function () { state.authReady = true; renderTools(); route(); });
+    return loadProfile().then(function () { state.authReady = true; renderTools(); route(); loadFinish().then(renderFinish); });
   }
 
   /* ── 시/도 · 시/군/구 ── */
@@ -1062,6 +1145,20 @@ var REGION_DATA = {
     sb.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo: location.origin + '/', scopes: 'profile_nickname profile_image' } })
       .then(function (res) { if (res.error) { setMsg('li-msg', res.error.message); setMsg('su-msg', res.error.message); } });
   }
+  // 구글 로그인(2026-12-20) — 카카오와 같은 흐름. 카톡·인스타 등 앱 안 브라우저에선 구글이 막아서 인터넷 앱으로 열게 안내
+  function googleLogin() {
+    var ua = navigator.userAgent;
+    if (/KAKAOTALK|Instagram|NAVER\(inapp|FBAN|FBAV|\bLine\//i.test(ua)) {
+      if (!confirm('구글 로그인은 앱 안 브라우저에서는 구글이 막고 있어요.\n인터넷 앱(사파리·크롬)으로 열어서 로그인할까요?')) return;
+      if (/KAKAOTALK/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]);
+      else alert('화면의 메뉴에서 「다른 브라우저로 열기」를 눌러 주세요.');
+      return;
+    }
+    try { sessionStorage.setItem('hankkut_kakao_role', 'youth'); } catch (e) {}
+    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } } })
+      .then(function (res) { if (res.error) { setMsg('li-msg', res.error.message); setMsg('su-msg', res.error.message); } });
+  }
+  try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) document.documentElement.classList.add('native-app'); } catch (e) {}
   var policyLoaded = false;
   function openPolicy() {
     var d = $('#policy-dlg');
@@ -1452,6 +1549,7 @@ var REGION_DATA = {
     if (!e.target.closest('#menu')) closeMenu();
     if (e.target.closest('[data-logout]')) { closeMenu(); sb.auth.signOut().then(function () { location.hash = '#home'; }); return; }
     if (e.target.closest('[data-kakao]')) { kakaoLogin(); return; }
+    if (e.target.closest('[data-google]')) { googleLogin(); return; }
     if (e.target.closest('#btn-policy')) { e.preventDefault(); openPolicy(); return; }
     var rt = e.target.closest('[data-ret]'); if (rt) state.returnTo = rt.dataset.ret;
     var rdm = e.target.closest('[data-redeem]'); if (rdm && !rdm.disabled) { openRedeem(Number(rdm.dataset.redeem)); return; }
