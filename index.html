@@ -1181,7 +1181,7 @@ var REGION_DATA = {
     var youth = p.role === 'youth', vs = VERIFY[p.verify_status || 'none'] || VERIFY.none;
     el.innerHTML =
       '<form class="wform" id="prof-form" novalidate><h3>기본 정보</h3>' +
-      '<label for="pf-nick">닉네임<input type="text" id="pf-nick" maxlength="20" value="' + esc(p.name || '') + '"></label>' +
+      '<label for="pf-nick">닉네임' + (youth ? ' <small style="color:#E05A00;font-weight:600">· 바꾸려면 나다움 100N</small>' : '') + '<input type="text" id="pf-nick" maxlength="10" value="' + esc(p.name || '') + '"></label>' +
       '<div class="formgrid"><label>이름 (실명)<input type="text" readonly value="' + esc(p.real_name || '') + '"></label>' +
       '<label>생년월일<input type="text" readonly value="' + esc(p.birth_date || '') + '"></label></div>' +
       '<label for="pf-phone">휴대폰번호<input type="tel" id="pf-phone" inputmode="numeric" value="' + esc(p.phone || '') + '"></label>' +
@@ -1201,12 +1201,24 @@ var REGION_DATA = {
       var nick = $('#pf-nick').value.trim(), phone = $('#pf-phone').value.replace(/[^0-9]/g, ''), sido = $('#pf-sido').value, gu = $('#pf-gu').value;
       if (!nick) return setMsg('pf-msg', '닉네임을 적어 주세요.');
       if (youth && (!phone || !sido || !gu)) return setMsg('pf-msg', '연락처와 거주 지역을 모두 적어 주세요.');
+      // 청소년 닉네임은 나다움 100N으로만 바꿈(서버 change_nickname이 차감·기록, 2026-12-24)
+      var nickChanged = nick !== (p.name || ''), bal = p.nadaeum || 0;
+      if (youth && nickChanged) {
+        if (bal < 100) return setMsg('pf-msg', '닉네임을 바꾸려면 나다움 100N이 필요해요. (지금 ' + bal + 'N)');
+        if (!confirm('닉네임을 「' + nick + '」(으)로 바꿀까요?\n나다움 100N이 차감돼요. (지금 ' + bal + 'N → ' + (bal - 100) + 'N)')) return;
+      }
       setMsg('pf-msg', '저장 중...', true);
-      var upd = { name: nick, phone: phone || null, region_sido: sido || null, region_sigugun: gu || null };
-      sb.from('profiles').update(upd).eq('id', state.user.id).then(function (res) {
-        if (res.error) return setMsg('pf-msg', '저장하지 못했어요: ' + res.error.message);
-        Object.keys(upd).forEach(function (k) { p[k] = upd[k]; });
-        renderTools(); setMsg('pf-msg', '저장했어요.', true);
+      var upd = { phone: phone || null, region_sido: sido || null, region_sigugun: gu || null };
+      if (!youth) upd.name = nick;
+      var first = (youth && nickChanged) ? sb.rpc('change_nickname', { p_name: nick }) : Promise.resolve({});
+      first.then(function (r0) {
+        if (r0 && r0.error) return setMsg('pf-msg', '닉네임을 바꾸지 못했어요: ' + r0.error.message);
+        if (youth && nickChanged) { p.name = nick; p.nadaeum = typeof r0.data === 'number' ? r0.data : bal - 100; }
+        return sb.from('profiles').update(upd).eq('id', state.user.id).then(function (res) {
+          if (res.error) return setMsg('pf-msg', '저장하지 못했어요: ' + res.error.message);
+          Object.keys(upd).forEach(function (k) { p[k] = upd[k]; });
+          renderTools(); setMsg('pf-msg', '저장했어요.', true);
+        });
       });
     });
   }
