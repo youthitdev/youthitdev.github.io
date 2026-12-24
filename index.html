@@ -686,6 +686,8 @@ var REGION_DATA = {
       pt: !r.is_free && r.nadaeum_enabled !== false && r.cert_point_amount ? r.cert_point_amount : 0,
       ptGoal: (function () { if (!r.start_date || !r.end_date) return 0; var days = Math.round((new Date(r.end_date) - new Date(r.start_date)) / 86400000) + 1; return Math.max(1, Math.floor(days * (r.completion_ratio_pct || 67) / 100)); })(),
       ptDays: r.start_date && r.end_date ? Math.round((new Date(r.end_date) - new Date(r.start_date)) / 86400000) + 1 : 0,
+      // 2027-01-01 이후 시작한 기간제 루틴: 인증마다 쌓였다가(적립 예정) 만족도 조사를 내면 한 번에(2026-12-24g)
+      newRule: !r.is_free && !!r.start_date && r.start_date >= '2027-01-01',
       kickoff: r.kickoff_at, closing: r.closing_at, isFree: !!r.is_free,
       recruitEnd: r.recruit_end_date, recruitStart: r.recruit_start_date, status: r.status, pinned: !!r.pinned,
       startDate: r.start_date, endDate: r.end_date, leader: r.leader_name || '',
@@ -805,7 +807,7 @@ var REGION_DATA = {
   })();
 
   /* 카드 */
-  function ptChip(p) { return p.pt ? '<span class="badge pt">' + (p.ptUnit ? p.ptUnit + ' 1회 +' + p.pt + 'N' : '완주하면 인증당 +' + p.pt + 'N') + '</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
+  function ptChip(p) { return p.pt ? '<span class="badge pt">' + (p.ptUnit ? p.ptUnit + ' 1회 +' + p.pt + 'N' : (p.newRule ? '인증당 +' : '완주하면 인증당 +') + p.pt + 'N') + '</span>' : '<span class="badge rec">기록으로 남아요</span>'; }
   function coverHtml(p) {
     return '<div class="cover ' + (p.cover ? 'img ' : '') + p.color + '">' +
       (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '<span class="sh1"></span><span class="sh2"></span>') +
@@ -1038,7 +1040,11 @@ var REGION_DATA = {
       '<div class="box"><h3>이렇게 진행해요</h3><ul><li>하루 한 번 사진과 한 줄로 인증해요</li><li>함께하는 친구들의 인증을 보고 응원할 수 있어요</li><li>끗짱이 댓글로 응원해요</li>' + meets.join('') + '</ul></div>' +
       '<div class="recbox"><h3>이 프로그램에서 남는 기록</h3><p>인증 일수와 완주 여부가 나의 활동 기록으로 남아요.</p></div>' +
       '<div class="box" style="margin-top:14px"><h3>받을 수 있는 포인트</h3>' +
-      (p.pt ? '<ul><li>' + (p.ptGoal ? '총 ' + p.ptDays + '일 중 <b>' + p.ptGoal + '일</b> 이상 인증해 완주 기준을 채우면, 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N, ' + p.ptGoal + '일이면 +' + (p.ptGoal * p.pt) + 'N)' : '완주 기준을 채우면 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N)') + '</li>' +
+      (p.pt && p.newRule ? '<ul><li>인증할 때마다 +' + p.pt + 'N (하루 1번)</li>' + (p.kickoff || p.closing ? '<li>OT·공유회 참석 각 +50N</li>' : '') + '<li>이 루틴 인증글 댓글 +1N (하루 5번까지)</li></ul>' +
+        '<p class="note2" style="margin-top:8px">🎁 이 포인트들은 <b>적립 예정</b>으로 쌓여요. 루틴이 끝나고 <b>만족도 조사를 내면 +10N과 함께 한 번에</b> 들어와요. 마지막 날부터 7일 안에 안 내면 쌓인 포인트는 사라져요.</p>' +
+        '<ul style="margin-top:8px"><li>이 루틴 후기를 쓰면 +20N (바로 들어와요)</li></ul>' +
+        '<p class="note2" style="margin-top:8px">모은 나다움 포인트는 <a href="#shop" style="color:var(--blue-d);font-weight:700">내 기록의 상점</a>에서 상품으로 바꿀 수 있고, 쌓인 지 3개월이 지나면 사라져요.</p>' :
+      p.pt ? '<ul><li>' + (p.ptGoal ? '총 ' + p.ptDays + '일 중 <b>' + p.ptGoal + '일</b> 이상 인증해 완주 기준을 채우면, 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N, ' + p.ptGoal + '일이면 +' + (p.ptGoal * p.pt) + 'N)' : '완주 기준을 채우면 그때까지 인증한 만큼 한 번에 들어와요 (인증 1회 +' + p.pt + 'N)') + '</li>' +
         '<li>완주 기준을 채운 뒤에는 인증할 때마다 +' + p.pt + 'N</li><li>이 루틴 후기를 쓰면 +20N, 만족도 조사를 내면 +10N (각 한 번)</li><li>댓글 +1N (하루 5번까지)</li></ul>' +
         '<p class="note2" style="margin-top:8px">완주 기준을 채우기 전에는 인증해도 포인트가 바로 보이지 않아요. 모은 나다움 포인트는 <a href="#shop" style="color:var(--blue-d);font-weight:700">내 기록의 상점</a>에서 상품으로 바꿀 수 있고, 쌓인 지 3개월이 지나면 사라져요.</p>' : '<p class="note2">인증 포인트는 없고 활동 기록으로 남아요. 루틴이 끝나면 후기 +20N, 만족도 조사 +10N은 받을 수 있어요.</p>') +
       '</div></div>' +
@@ -1296,7 +1302,7 @@ var REGION_DATA = {
   }
   function ptCardHtml(btn) {
     var ex = expiring30(state.rec.log);
-    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴은 완주 기준을 채우면 인증 1회당 +10N(루틴마다 다름)이 한 번에 · 댓글 +1N(하루 5번) · 후기 +20N · 만족도 조사 +10N · 소모임 출석 · 쌓인 지 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
+    return '<div class="ptcard"><div><div class="lbl">내 나다움 포인트</div><div class="num">' + myPoints() + 'N</div><div class="sub">한끗루틴 인증 하루 1번 +10N · OT·공유회 참석 각 +50N · 댓글 +1N(하루 5번) · 후기 +20N · 소모임 출석 · 루틴 포인트는 쌓였다가 만족도 조사를 내면 +10N과 함께 한 번에 들어와요 · 쌓인 지 3개월 뒤 사라져요</div></div>' + (btn || '') + '</div>' +
       (ex > 0 ? '<div class="expwarn">⏳ <b>' + ex + 'N</b>이 한 달 안에 사라질 예정이에요' + (btn ? ' — 상점에서 써 보세요.' : '.') + '</div>' : '');
   }
   var RT_ST = { recruit: '모집 중', active: '진행 중', done: '끝남' };
@@ -1348,7 +1354,7 @@ var REGION_DATA = {
     return '<div class="shopwrap">' +
       '<div class="shophead"><div class="shoppt"><div class="lbl">내 나다움 포인트</div><div class="num">' + my + 'N</div>' +
         (ex > 0 ? '<div class="exp">⏳ ' + ex + 'N이 한 달 안에 사라져요</div>' : '') + '<a href="#points">포인트 내역 보기 ›</a></div>' +
-      '<div class="shopearn"><b>나다움 포인트 모으는 법</b><ul><li>한끗루틴 완주 기준 채우면 인증 1회당 +10N</li><li>후기 +20N</li><li>댓글 +1N (하루 5번)</li><li>만족도 조사 +10N</li><li>소모임 출석</li><li>쌓인 지 3개월 뒤 사라져요</li></ul></div></div>' +
+      '<div class="shopearn"><b>나다움 포인트 모으는 법</b><ul><li>한끗루틴 인증 하루 1번 +10N</li><li>OT·공유회 참석 각 +50N</li><li>후기 +20N</li><li>댓글 +1N (하루 5번)</li><li>만족도 조사 +10N</li><li>🎁 루틴 포인트(인증·댓글·OT·공유회)는 적립 예정으로 쌓였다가, 루틴이 끝나고 만족도 조사를 내면 한 번에 들어와요 (7일 안에 안 내면 사라져요)</li><li>소모임 출석</li><li>쌓인 지 3개월 뒤 사라져요</li></ul></div></div>' +
       (youth ? '' : '<div class="expwarn">상품 교환은 청소년 회원만 할 수 있어요.</div>') +
       '<div><h3 class="recsub">상품</h3><div class="shopgrid">' + list + '</div><p class="note2" style="margin-top:12px">📦 상품권은 <b>매달 15일쯤, 말일쯤</b> 두 번 모아서, 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
       '<div style="max-width:620px"><h3 class="recsub">내 교환 내역</h3><div class="reclist">' + rd + '</div></div></div>';
