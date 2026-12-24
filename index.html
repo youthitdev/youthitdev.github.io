@@ -827,7 +827,7 @@ var REGION_DATA = {
     if (p.sponsor) return '<span class="hlogo" style="' + box + 'border:0;background:' + p.sponsorColor + '1f"><svg viewBox="0 0 24 24" width="' + Math.round(size * .5) + '" height="' + Math.round(size * .5) + '" aria-hidden="true"><path d="' + HEART + '" fill="' + p.sponsorColor + '"/></svg></span>';
     return '<span class="hlogo" style="' + box + '"><img src="' + ROUTINE_BASE + 'logo-yv-symbol.png" alt="" style="width:78%;height:78%"></span>';
   }
-  function leaderHtml(p) { return p.leader ? '<div class="subline"><span class="kkchip">' + esc(p.leaderLabel || '끗짱') + '</span><span class="kkname">' + esc(p.leader) + '</span></div>' : ''; }
+  function leaderHtml(p) { if (!p.leader && !p.isGathering && !p.isFree && p.kind === '한끗루틴') return '<div class="subline"><span class="kkchip" style="background:#FFF1E6;color:#E05A00">끗짱</span><span class="kkname" style="color:#E05A00">모집 중</span></div>'; return p.leader ? '<div class="subline"><span class="kkchip">' + esc(p.leaderLabel || '끗짱') + '</span><span class="kkname">' + esc(p.leader) + '</span></div>' : ''; }
   function partnerHtml(p) { return p.partner && p.partner !== hostName(p) ? '<div class="subline">💗 ' + esc(p.partner) + '</div>' : ''; }
   function ddText(p) {
     var t = todayKST();
