@@ -1078,7 +1078,7 @@ var REGION_DATA = {
   }
   function loadProfile() {
     if (!state.user) { state.profile = null; state.isLeader = false; return Promise.resolve(); }
-    return sb.from('profiles').select('name,real_name,birth_date,phone,region_sido,region_sigugun,school_status,verify_status,role,kkutjjang_status,nadaeum')
+    return sb.from('profiles').select('name,real_name,birth_date,phone,region_sido,region_sigugun,school_status,verify_status,role,kkutjjang_status,nadaeum,graduated_at')
       .eq('id', state.user.id).maybeSingle().then(function (res) {
         state.profile = res.data || null;
         sb.from('gatherings').select('id', { count: 'exact', head: true }).eq('leader_id', state.user.id).eq('archived', false).then(function (r) {
@@ -1264,6 +1264,13 @@ var REGION_DATA = {
       state.rec = { routines: r[0].data || [], certs: certs, gathers: r[2].data || [], log: r[3].data || [], rewards: r[4].data || [], redeems: r[5].data || [] };
     });
   }
+  // 끗짱으로 졸업한 사람은 졸업 후 3개월까지 상점 사용(한끗루틴 마이그레이션 2026-12-29a)
+  function gradShopOpen(p) {
+    if (!p || !p.graduated_at) return false;
+    var end = new Date(p.graduated_at + 'T00:00:00'); end.setMonth(end.getMonth() + 3);
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    return t <= end;
+  }
   function myPoints() { return (state.profile && state.profile.nadaeum) || 0; }
   // 30일 안에 사라질 포인트(한끗루틴 _calcExpiring30d와 같은 근사 계산: 60일 넘은 적립분 - 쓴 만큼)
   function expiring30(log) {
@@ -1347,7 +1354,7 @@ var REGION_DATA = {
       }).join('') : '<div class="recempty">아직 포인트 내역이 없어요.</div>') + '</div></div>';
   }
   function recShopHtml() {
-    var d = state.rec, my = myPoints(), youth = state.profile && state.profile.role === 'youth', ex = expiring30(d.log);
+    var d = state.rec, my = myPoints(), youth = state.profile && (state.profile.role === 'youth' || gradShopOpen(state.profile)), ex = expiring30(d.log);
     var list = d.rewards.length ? d.rewards.map(function (r) {
       var sold = r.stock <= 0, ok = youth && my >= r.cost && !sold;
       var need = !sold && youth && my < r.cost ? '<div class="pneed">' + (r.cost - my) + 'N 더 모으면 바꿀 수 있어요</div>' : '';
@@ -1365,7 +1372,7 @@ var REGION_DATA = {
       '<div class="shophead"><div class="shoppt"><div class="lbl">내 나다움 포인트</div><div class="num">' + my + 'N</div>' +
         (ex > 0 ? '<div class="exp">⏳ ' + ex + 'N이 한 달 안에 사라져요</div>' : '') + '<a href="#points">포인트 내역 보기 ›</a></div>' +
       '<div class="shopearn"><b>나다움 포인트 모으는 법</b><ul><li>한끗루틴 인증 하루 1번 +10N</li><li>OT·공유회 참석 각 +50N</li><li>후기 +20N</li><li>댓글 +1N (하루 5번)</li><li>만족도 조사 +10N</li><li>🎁 루틴 포인트(인증·댓글·OT·공유회)는 적립 예정으로 쌓였다가, 루틴이 끝나고 만족도 조사를 내면 한 번에 들어와요 (7일 안에 안 내면 사라져요)</li><li>소모임 출석</li><li>쌓인 지 3개월 뒤 사라져요</li></ul></div></div>' +
-      (youth ? '' : '<div class="expwarn">상품 교환은 청소년 회원만 할 수 있어요.</div>') +
+      (youth ? '' : '<div class="expwarn">상품 교환은 청소년 회원(끗짱으로 졸업한 뒤 3개월까지)만 할 수 있어요.</div>') +
       '<div><h3 class="recsub">상품</h3><div class="shopgrid">' + list + '</div><p class="note2" style="margin-top:12px">📦 상품권은 <b>매달 15일쯤, 말일쯤</b> 두 번 모아서, 적어 준 휴대폰번호로 보내 드려요.</p></div>' +
       '<div style="max-width:620px"><h3 class="recsub">내 교환 내역</h3><div class="reclist">' + rd + '</div></div></div>';
   }
