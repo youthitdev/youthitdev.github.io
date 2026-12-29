@@ -698,7 +698,8 @@ var REGION_DATA = {
       openMs: openMs, closeMs: closeMs, rsH: sh, reH: eh,
       startDate: r.start_date, endDate: r.end_date, leader: r.leader_name || '',
       sponsorLogo: safeImg(r.sponsor_logo_url), sponsorColor: /^#[0-9a-fA-F]{6}$/.test(r.sponsor_logo_color || '') ? r.sponsor_logo_color : '#FF006C',
-      group: r.status === 'active' && !r.is_free ? 'run' : 'open'
+      group: r.status === 'active' && !r.is_free ? 'run' : 'open',
+      aud: r.eligibility || '' // 참여 대상(2026-12-29j) — out_of_school: 학교밖청소년, all: 청소년 누구나
     };
   }
   /* 소모임(gatherings_public) → 같은 카드 모양 (2026-12-15, 유스잇 3-2) */
@@ -828,6 +829,12 @@ var REGION_DATA = {
     return '<span class="hlogo" style="' + box + '"><img src="' + ROUTINE_BASE + 'logo-yv-symbol.png" alt="" style="width:78%;height:78%"></span>';
   }
   function leaderHtml(p) { if (!p.leader && !p.isGathering && !p.isFree && p.kind === '한끗루틴') return '<div class="subline"><span class="kkchip" style="background:#FFF1E6;color:#E05A00">끗짱</span><span class="kkname" style="color:#E05A00">모집 중</span></div>'; return p.leader ? '<div class="subline"><span class="kkchip">' + esc(p.leaderLabel || '끗짱') + '</span><span class="kkname">' + esc(p.leader) + '</span></div>' : ''; }
+  // 참여 대상 칩 — 관리자 화면 색과 같게(학교밖 파랑, 누구나 노랑)
+  function audHtml(p) {
+    if (p.aud === 'out_of_school') return '<div class="subline"><span class="kkchip" style="background:#E6F1FB;color:#185FA5">학교밖청소년</span></div>';
+    if (p.aud === 'all') return '<div class="subline"><span class="kkchip" style="background:#FFF3CD;color:#856404">청소년 누구나</span></div>';
+    return '';
+  }
   function partnerHtml(p) { return p.partner && p.partner !== hostName(p) ? '<div class="subline">💗 ' + esc(p.partner) + '</div>' : ''; }
   function ddText(p) {
     var t = todayKST();
@@ -862,7 +869,7 @@ var REGION_DATA = {
       '<div class="rc-cover">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' + (p.emoji ? '<span class="emo">' + esc(p.emoji) + '</span>' : '') : '<span class="noimg">' + esc(p.emoji || '🌱') + '</span>') +
       '<span class="kindb">' + esc(p.kindLabel || p.kind) + '</span><span class="ppl">👤 ' + p.cap[0] + '명</span></div>' +
       '<div class="pbody"><div class="host">' + hostLogo(p, 24) + '<span>' + esc(hostName(p)) + '</span></div>' +
-      '<h3>' + esc(p.title) + '</h3>' + partnerHtml(p) + leaderHtml(p) +
+      '<h3>' + esc(p.title) + '</h3>' + audHtml(p) + partnerHtml(p) + leaderHtml(p) +
       '<div class="prow"><span>' + esc(p.period) + '</span>' + ddText(p) + '</div>' +
       (p.group === 'open' && p.kickoff ? '<div class="otline">💻 OT ' + esc(fmtDT(p.kickoff)) + '</div>' : '') +
       (p.isGathering && p.nextSession ? '<div class="otline">📍 다음 모임 ' + esc(fmtDT(p.nextSession)) + '</div>' : '') +
