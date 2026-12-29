@@ -519,6 +519,7 @@
         <div class="notice info">한끗루틴에서 쓰던 계정이 있다면 가입하지 않고 로그인하면 돼요. 같은 계정이에요.</div>
         <label for="su-nick">닉네임<input type="text" id="su-nick" placeholder="앱에서 쓸 이름" maxlength="20"></label>
         <label for="su-name">이름 (실명)<input type="text" id="su-name" placeholder="이름" autocomplete="name"></label>
+        <small style="margin-top:-6px">리워드 받을 때 필요하니 실명으로 적어 주세요.</small>
         <label for="su-birth">생년월일<input type="date" id="su-birth"></label>
         <label for="su-mail">이메일<input type="email" id="su-mail" placeholder="example@email.com" autocomplete="email" inputmode="email"></label>
         <label for="su-pw">비밀번호<input type="password" id="su-pw" placeholder="6자 이상" autocomplete="new-password"></label>
@@ -592,6 +593,7 @@
   <p class="fmsg" id="rwd-msg" role="status"></p>
   <div style="display:flex;gap:8px"><button class="btn ghost" type="button" id="rwd-cancel" style="flex:1">취소</button><button class="btn" type="submit" id="rwd-submit" style="flex:2">교환 신청</button></div>
 </form></dialog>
+<dialog class="policy" id="rn-dlg" style="max-width:340px;text-align:center"><b style="display:block;font-size:15px;line-height:1.5;margin-bottom:6px">실명이 맞나요? 가입 후에는 바꿀 수 없어요</b><div id="rn-val" style="font-size:14px;font-weight:600;color:#2E33BC;margin-bottom:16px;word-break:break-all"></div><div style="display:flex;gap:8px"><button class="btn ghost" type="button" data-rn="0" style="flex:1">다시 적을게요</button><button class="btn" type="button" data-rn="1" style="flex:1">맞아요</button></div></dialog>
 <dialog class="policy" id="policy-dlg"><h3 style="font-size:17px;margin-bottom:12px">개인정보처리방침</h3><div class="pbody2" id="policy-body">불러오는 중...</div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 
 <script>
@@ -1154,6 +1156,8 @@ var REGION_DATA = {
     if (age < 14) return setMsg('su-msg', '만 14세 이상만 가입할 수 있어요.');
     if (pw.length < 6) return setMsg('su-msg', '비밀번호는 6자 이상이어야 해요.');
     if (!school) return setMsg('su-msg', '재학 상태를 골라 주세요.');
+    confirmRealName(real, name).then(function (ok) {
+    if (!ok) return setMsg('su-msg', '');
     setMsg('su-msg', '가입 중...', true);
     sb.auth.signUp({ email: email, password: pw, options: { data: {
       name: name, role: 'youth', real_name: real, birth_date: birth, phone: phone,
@@ -1165,7 +1169,25 @@ var REGION_DATA = {
       state.returnTo = '#welcome';
       onSession(res.data.session).then(afterLogin);
     });
+    });
   });
+  // 실명 확인(2026-12-30, 한끗루틴 _realNameLooksOff와 같은 규칙) — 한글 2자 이상이 아니거나 닉네임과 같으면 한 번 물어봄. 막지는 않음
+  function realNameLooksOff(real, nick) {
+    var r = String(real || '').replace(/\s/g, '');
+    return !/^[가-힣]{2,}$/.test(r) || r === String(nick || '').replace(/\s/g, '');
+  }
+  function confirmRealName(real, nick) {
+    if (!realNameLooksOff(real, nick)) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var d = $('#rn-dlg');
+      $('#rn-val').textContent = real;
+      var done = function (v) { d.removeEventListener('click', onClick); d.removeEventListener('cancel', onCancel); if (d.close) d.close(); else d.removeAttribute('open'); resolve(v); };
+      var onClick = function (e) { var b = e.target.closest('[data-rn]'); if (b) done(b.getAttribute('data-rn') === '1'); };
+      var onCancel = function (e) { e.preventDefault(); done(false); };
+      d.addEventListener('click', onClick); d.addEventListener('cancel', onCancel);
+      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    });
+  }
   function kakaoLogin() {
     // 카카오 첫 로그인은 기본 정보가 비어 있어서 한끗루틴의 추가 정보 화면으로 넘어감 — 역할은 청소년으로
     try { sessionStorage.setItem('hankkut_kakao_role', 'youth'); } catch (e) {}
