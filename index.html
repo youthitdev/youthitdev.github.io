@@ -757,7 +757,7 @@ var REGION_DATA = {
     }).catch(function () {});
   }
   function centerHtml(c) {
-    var inner = '<b>' + esc(c.name) + '</b>' + (c.routine_count ? '<span>🌱 한끗루틴 ' + c.routine_count + '회</span>' : '');
+    var inner = '<b>' + esc(c.name) + '</b>' + (c.routine_count ? '<span>' + c.routine_count + '회</span>' : '');
     var u = /^https?:\/\//i.test(c.link_url || '') ? c.link_url : '';
     return u ? '<a class="ctr" href="' + esc(u) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="ctr">' + inner + '</div>';
   }
