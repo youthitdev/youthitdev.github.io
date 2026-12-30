@@ -1522,7 +1522,8 @@ var REGION_DATA = {
           ids.length ? sb.from('post_likes').select('post_id').in('post_id', ids) : none,
           ids.length ? sb.from('post_comments').select('post_id').in('post_id', ids) : none,
           signed && uids.length ? sb.from('profile_avatars').select('id,avatar_url').in('id', uids) : none,
-          signed && paths.length ? sb.storage.from('cert-photos').createSignedUrls(paths, 3600) : none
+          // 후기 사진은 로그인 없이도 보임(2026-12-30, 마이그레이션 2026-12-30b — 후기 글에 붙은 사진만 공개, 인증 사진은 그대로 비공개)
+          paths.length ? sb.storage.from('cert-photos').createSignedUrls(paths, 3600) : none
         ]).then(function (x) {
           var nm = {}, rt = {}, lk = {}, cm = {}, av = {}, sg = {};
           (x[0].data || []).forEach(function (p) { nm[p.id] = p.name; });
