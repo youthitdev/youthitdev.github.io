@@ -141,6 +141,45 @@
   }
   .moreprog { display: flex; justify-content: center; margin-top: 22px; }
   /* 함께하는 청소년 센터(2026-12-30) — 한 줄로 옆으로 흘러감. PC 5개·모바일 2개쯤 보이고, 다 들어가면 멈춰 있음 */
+  .pt { max-width: 1020px; margin: 0 auto; padding: 28px 0 40px; }
+  .pt-hero { background: linear-gradient(135deg,#5B5FE8,#2E7BEE); color: #fff; border-radius: 26px; padding: 36px 32px; }
+  .pt-hero h1 { font-family: var(--f-head); font-weight: 400; font-size: 34px; line-height: 1.3; margin: 6px 0 10px; }
+  .pt-hero p { opacity: .92; line-height: 1.65; margin-bottom: 20px; }
+  .pt-kick { font-size: 14px; opacity: .85; }
+  .pt-card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 4px 14px rgba(40,40,90,.05); }
+  .pt-card > span { display: block; color: var(--muted); font-size: 13.5px; margin-bottom: 6px; }
+  .pt-card > b { font-size: 26px; font-weight: 900; color: #3B3FC9; }
+  .pt-card > small { display: block; color: #aaa; font-size: 12px; margin-top: 2px; }
+  .pt-card.c { text-align: center; } .pt-card.c b { display: block; font-size: 30px; } .pt-card.c span { margin: 4px 0 0; }
+  .pt-card p { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin-top: 10px; }
+  .pt-grid3, .pt-grid4, .pt-grid2 { display: grid; gap: 14px; }
+  .pt-grid3 { grid-template-columns: repeat(3,1fr); margin: 18px 0 40px; }
+  .pt-grid4 { grid-template-columns: repeat(4,1fr); margin-bottom: 40px; }
+  .pt-grid2 { grid-template-columns: 1fr 1fr; margin: 0 0 40px; }
+  .pt-h { font-family: var(--f-head); font-weight: 400; font-size: 26px; margin: 0 0 6px; }
+  .pt-sub { color: var(--muted); margin-bottom: 16px; }
+  .pt-steps { list-style: none; padding: 0; margin: 14px 0 40px; display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+  .pt-steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 12px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+  .pt-steps em { font-style: normal; font-size: 12px; font-weight: 800; color: #3B3FC9; } .pt-steps i { font-style: normal; font-size: 28px; }
+  .pt-steps b { font-weight: 800; } .pt-steps span { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .pt-price { display: flex; gap: 12px; } .pt-price div { flex: 1; background: #F4F5FF; border-radius: 14px; padding: 12px 14px; }
+  .pt-price small { display: block; color: var(--muted); font-size: 12.5px; } .pt-price b { font-size: 22px; font-weight: 900; color: #3B3FC9; }
+  .pt-list { margin: 4px 0 0 18px; line-height: 1.9; font-weight: 600; }
+  .pt-form label { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; font-weight: 600; color: #444; }
+  .pt-form input:not([type=radio]):not([type=checkbox]), .pt-form select, .pt-form textarea { padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-weight: 400; background: #fff; }
+  .pt-form small { font-weight: 400; color: #999; font-size: 12px; }
+  .pt-f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pt-fs { border: 0; padding: 0; margin: 16px 0 0; } .pt-fs legend { font-size: 13.5px; font-weight: 600; color: #444; margin-bottom: 6px; }
+  .pt-form .pt-radio, .pt-form .pt-check { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; padding: 4px 0; }
+  .pt-full { margin-top: 14px; } .pt-exbtn { all: unset; cursor: pointer; color: #3B3FC9; font-size: 12.5px; font-weight: 600; }
+  .pt-err { color: #E8453C; font-size: 13.5px; margin-top: 10px; } .pt-note { color: #999; font-size: 12px; text-align: center; margin-top: 8px; }
+  #pt-ex-list li { padding: 11px 2px; border-top: 1px solid #F2F3F7; font-weight: 600; } #pt-ex-list li:first-child { border-top: 0; }
+  @media (max-width: 760px) {
+    .pt { padding-top: 12px; } .pt-hero { padding: 26px 20px; } .pt-hero h1 { font-size: 26px; }
+    .pt-grid3 { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .pt-grid3 .pt-card { padding: 14px 6px; } .pt-card.c b { font-size: 22px; } .pt-card.c span { font-size: 11.5px; }
+    .pt-grid4 { grid-template-columns: 1fr 1fr; } .pt-grid2, .pt-f2 { grid-template-columns: 1fr; }
+    .pt-steps { grid-template-columns: 1fr; } .pt-steps li { display: grid; grid-template-columns: 52px 30px 1fr; text-align: left; align-items: center; gap: 2px 8px; } .pt-steps em { white-space: nowrap; grid-row: span 2; } .pt-steps i { font-size: 24px; grid-row: span 2; } .pt-steps span { grid-column: 3; }
+  }
   .ctr-open { all: unset; cursor: pointer; } .ctr-open:hover { text-decoration: underline; text-underline-offset: 4px; }
   .ctr-row { display: flex; align-items: center; gap: 10px; padding: 12px 2px; border-top: 1px solid #F2F3F7; text-decoration: none; color: inherit; } .ctr-row:first-child { border-top: 0; }
   .ctr-row i { font-style: normal; width: 22px; flex-shrink: 0; font-weight: 700; color: #aaa; } .ctr-row i.top { color: #3B3FC9; }
@@ -457,7 +496,7 @@
     <div class="moreprog"><a class="btn ghost" href="#programs">프로그램 더 보기 ›</a></div>
 
     <div class="sec" id="centers-sec" hidden>
-      <div class="sec-head"><div><h2><button type="button" class="ctr-open" data-ctr-open="1">🤝 함께하는 청소년 센터</button></h2><p>유스-잇과 한끗루틴을 함께 만들어 가는 센터예요.</p></div><button type="button" class="btn ghost sm" data-ctr-open="1">전체 보기 ›</button></div>
+      <div class="sec-head"><div><h2><button type="button" class="ctr-open" data-ctr-open="1">🤝 함께하는 청소년 센터</button></h2><p>유스-잇과 한끗루틴을 함께 만들어 가는 센터예요.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-ctr-open="1">전체 보기 ›</button><a class="btn sm" href="#partner">🤝 협업 문의하기</a></div></div>
       <div class="ctr-wrap"><div class="ctr-track" id="centers"></div></div>
     </div>
 
@@ -514,6 +553,82 @@
         <button class="tab" type="button" data-rvk="gathering" aria-pressed="false">[   ] 소모임</button>
       </div>
       <div class="rvlist" id="rv-list"></div>
+    </div>
+  </section>
+
+  <!-- 센터 협업 문의(2026-12-30) -->
+  <section class="view" id="v-partner" hidden>
+    <div class="pt">
+      <div class="pt-hero">
+        <div class="pt-kick">🤝 센터 협업</div>
+        <h1>우리 센터 청소년과<br>한끗루틴을 함께 열어 보세요</h1>
+        <p>작은 습관 하나를 15일 동안 매일 인증하고, 끗짱과 또래가 응원해요.<br>끝나면 센터에 결과 임팩트 보고서를 드려요.</p>
+        <a class="btn" href="#pt-form-sec" data-pt-jump="1" style="background:#fff;color:#3B3FC9">협업 문의하기 ›</a>
+      </div>
+      <div class="pt-grid3" id="pt-nums">
+        <div class="pt-card c"><b id="pt-n-ctr">-</b><span>함께한 청소년 센터</span></div>
+        <div class="pt-card c"><b id="pt-n-rt">-</b><span>센터와 함께한 한끗루틴</span></div>
+        <div class="pt-card c"><b id="pt-n-yo">-</b><span>참여한 청소년(연인원)</span></div>
+      </div>
+
+      <h2 class="pt-h">한끗루틴은 이런 변화를 만들어요</h2>
+      <p class="pt-sub">참여한 청소년의 만족도 조사와 인증 기록으로 계산한 숫자예요.</p>
+      <div class="pt-grid4">
+        <div class="pt-card"><span>만족도</span><b id="pt-i-sat">-</b></div>
+        <div class="pt-card"><span>완주율</span><b id="pt-i-com">-</b></div>
+        <div class="pt-card"><span>재참여 희망</span><b id="pt-i-rej">-</b></div>
+        <div class="pt-card"><span>1인 평균 소통</span><b id="pt-i-talk">-</b><small>좋아요·댓글</small></div>
+      </div>
+
+      <h2 class="pt-h">협업은 이렇게 진행돼요</h2>
+      <ol class="pt-steps">
+        <li><em>STEP 1</em><i>💬</i><b>문의</b><span>아래 양식으로 남겨 주세요</span></li>
+        <li><em>STEP 2</em><i>🗓️</i><b>상담·주제 정하기</b><span>센터 청소년에게 맞는 루틴과 시기</span></li>
+        <li><em>STEP 3</em><i>📣</i><b>루틴 열기·모집</b><span>맞춤 루틴 개설, 참여자 모집</span></li>
+        <li><em>STEP 4</em><i>🌱</i><b>진행</b><span>15일 매일 인증, 끗짱의 응원<br>OT·공유회는 온라인(줌)</span></li>
+        <li><em>STEP 5</em><i>📊</i><b>임팩트 보고서</b><span>결과 보고서 전달</span></li>
+      </ol>
+
+      <div class="pt-grid2">
+        <div class="pt-card">
+          <span>💰 비용 (부가세 포함)</span>
+          <div class="pt-price"><div><small>센터가 직접 모집</small><b>165만 원</b></div><div><small>유스보이스가 모집</small><b>250만 원</b></div></div>
+          <p>정원은 8명이고 10명까지 함께할 수 있어요. 인원이 달라져도 금액은 같아요.<br>유스보이스가 모집했는데 5명이 안 되면 모집 기간을 2주 늘려요. 그래도 5명이 안 되면 모집 비용은 받지 않아요(165만 원).<br>예산에 맞춰 리워드를 더 크게 하거나 구성을 넓힐 수 있어요.</p>
+        </div>
+        <div class="pt-card">
+          <span>📊 결과 임팩트 보고서</span>
+          <ul class="pt-list"><li>참여 인원·완주율</li><li>인증·소통(좋아요·댓글) 수</li><li>만족도·재참여 희망</li><li>참가자 후기·끗짱에게 한마디</li><li>활동 사진</li></ul>
+          <p>센터 제출용 Word 파일로 드려요.</p>
+        </div>
+      </div>
+
+      <div class="pt-card pt-form" id="pt-form-sec">
+        <h2 class="pt-h" style="margin-top:0">협업 문의하기</h2>
+        <form id="pt-form" novalidate>
+          <div class="pt-f2">
+            <label>센터 이름 *<input name="center_name" required maxlength="100"></label>
+            <label>담당자 이름 *<input name="contact_name" required maxlength="50"></label>
+            <label>연락처 *<input name="phone" required maxlength="30" inputmode="tel" placeholder="010-0000-0000"></label>
+            <label>이메일<input name="email" type="email" maxlength="120"></label>
+            <label>희망 시기 *<input name="start_week" required maxlength="60" placeholder="예: 3월 둘째 주"><small>루틴은 15일 동안 진행돼요. 시작하고 싶은 주를 적어 주세요.</small></label>
+            <label>참여 인원 *<input name="headcount" type="number" required min="5" max="10" placeholder="5~10"><small>최소 5명, 최대 10명이에요(정원 8명).</small></label>
+            <label>루틴 횟수 *<select name="routine_times" required><option value="">골라 주세요</option><option>1회</option><option>2회</option><option>3회 이상</option><option>상의하고 싶어요</option></select><small>한 번에 15일 루틴 1개예요.</small></label>
+            <label>예산<input name="budget" maxlength="60" placeholder="예: 200만 원 (선택)"></label>
+          </div>
+          <fieldset class="pt-fs"><legend>모집은 누가 하나요? *</legend>
+            <label class="pt-radio"><input type="radio" name="recruit_by" value="center"> 센터가 직접 모집해요 <small>165만 원</small></label>
+            <label class="pt-radio"><input type="radio" name="recruit_by" value="youthvoice"> 유스보이스가 모집해 주세요 <small>250만 원</small></label>
+          </fieldset>
+          <label class="pt-full">희망 루틴 주제 <button type="button" class="pt-exbtn" id="pt-ex-open">💡 어떤 루틴이 있었나요?</button>
+            <input name="topic" maxlength="300" placeholder="예: 아침에 일어나기, 하루 한 쪽 책 읽기"></label>
+          <label class="pt-check"><input type="checkbox" name="topic_consult"> 주제는 유스보이스와 상의하고 싶어요</label>
+          <label class="pt-full">기타 문의<textarea name="message" rows="4" maxlength="2000" placeholder="궁금한 점이나 센터 청소년 상황을 자유롭게 적어 주세요."></textarea></label>
+          <p class="pt-err" id="pt-err" hidden></p>
+          <button class="btn" type="submit" id="pt-submit" style="width:100%;margin-top:6px">문의 보내기</button>
+          <p class="pt-note">보내 주신 연락처는 협업 상담에만 쓰고, 관리자만 볼 수 있어요.</p>
+        </form>
+        <div id="pt-done" hidden style="text-align:center;padding:30px 10px"><div style="font-size:40px">💌</div><h3 style="font-size:20px;margin:8px 0">문의가 잘 접수됐어요</h3><p style="color:var(--muted)">유스보이스가 확인하고 적어 주신 연락처로 연락드릴게요.</p></div>
+      </div>
     </div>
   </section>
 
@@ -615,7 +730,8 @@
   <div style="display:flex;gap:8px"><button class="btn ghost" type="button" id="rwd-cancel" style="flex:1">취소</button><button class="btn" type="submit" id="rwd-submit" style="flex:2">교환 신청</button></div>
 </form></dialog>
 <dialog class="policy" id="rn-dlg" style="max-width:340px;text-align:center"><b style="display:block;font-size:15px;line-height:1.5;margin-bottom:6px">실명이 맞나요? 가입 후에는 바꿀 수 없어요</b><div id="rn-val" style="font-size:14px;font-weight:600;color:#2E33BC;margin-bottom:16px;word-break:break-all"></div><div style="display:flex;gap:8px"><button class="btn ghost" type="button" data-rn="0" style="flex:1">다시 적을게요</button><button class="btn" type="button" data-rn="1" style="flex:1">맞아요</button></div></dialog>
-<dialog class="policy" id="ctr-dlg" style="max-width:460px"><h3 style="font-size:17px;margin-bottom:4px">🤝 함께하는 청소년 센터</h3><p style="font-size:12.5px;color:#888;margin-bottom:12px">한끗루틴을 함께한 횟수가 많은 순서예요.</p><div class="pbody2" id="ctr-list"></div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
+<dialog class="policy" id="ctr-dlg" style="max-width:460px"><h3 style="font-size:17px;margin-bottom:4px">🤝 함께하는 청소년 센터</h3><p style="font-size:12.5px;color:#888;margin-bottom:12px">한끗루틴을 함께한 횟수가 많은 순서예요.</p><div class="pbody2" id="ctr-list"></div><form method="dialog" style="margin-top:14px;display:flex;gap:8px"><button class="btn ghost" style="flex:1">닫기</button><a class="btn" style="flex:1" href="#partner" onclick="this.closest('dialog').close()">🤝 협업 문의하기</a></form></dialog>
+<dialog class="policy" id="pt-ex-dlg" style="max-width:420px"><h3 style="font-size:17px;margin-bottom:4px">이런 루틴을 함께했어요</h3><p style="font-size:12.5px;color:#888;margin-bottom:12px">센터 청소년에게 맞게 주제를 바꿔서 열 수 있어요.</p><ul id="pt-ex-list" style="list-style:none;padding:0;margin:0"></ul><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 <dialog class="policy" id="policy-dlg"><h3 style="font-size:17px;margin-bottom:12px">개인정보처리방침</h3><div class="pbody2" id="policy-body">불러오는 중...</div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 
 <script>
@@ -783,6 +899,60 @@ var REGION_DATA = {
     tr.classList.toggle('roll', roll);
     $$('.ctr', tr).forEach(function (a, i) { if (i >= CENTERS.length) { a.setAttribute('aria-hidden', 'true'); a.setAttribute('tabindex', '-1'); } });
   }
+  /* 센터 협업 문의(#partner) — 숫자는 공개 뷰·공개 함수에서, 문의는 partner_inquiries에 넣기만(관리자만 봄) */
+  var ptExamples = null;
+  function renderPartner() {
+    document.title = '센터 협업 문의 · 유스-잇';
+    sb.from('youth_centers_public').select('routine_count,youth_count').then(function (r) {
+      var d = r.data || [];
+      $('#pt-n-ctr').textContent = d.length + '곳';
+      $('#pt-n-rt').textContent = d.reduce(function (a, x) { return a + (x.routine_count || 0); }, 0) + '회';
+      var yo = d.reduce(function (a, x) { return a + (x.youth_count || 0); }, 0);
+      $('#pt-n-yo').textContent = yo ? yo + '명' : '-';
+    });
+    sb.rpc('public_impact_summary').then(function (r) {
+      var d = r.data || {};
+      $('#pt-i-sat').innerHTML = d.satisfaction != null ? d.satisfaction + '<small style="display:inline;font-size:15px;color:#aaa;font-weight:600"> / 5점</small>' : '-';
+      $('#pt-i-com').textContent = d.completion_pct != null ? d.completion_pct + '%' : '-';
+      $('#pt-i-rej').textContent = d.rejoin_pct != null ? d.rejoin_pct + '%' : '-';
+      $('#pt-i-talk').textContent = d.talk_avg != null ? d.talk_avg + '회' : '-';
+    });
+  }
+  function openPartnerExamples() {
+    var show = function () {
+      $('#pt-ex-list').innerHTML = (ptExamples || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') || '<li>불러오지 못했어요</li>';
+      var d = $('#pt-ex-dlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    };
+    if (ptExamples) return show();
+    sb.from('routines').select('title').eq('status', 'done').order('start_date', { ascending: false }).limit(30).then(function (r) {
+      var seen = {}, out = [];
+      (r.data || []).forEach(function (x) { var t = String(x.title || '').replace(/^\[[^\]]*\]\s*/, '').trim(); if (t && !seen[t] && out.length < 5) { seen[t] = 1; out.push(t); } });
+      ptExamples = out; show();
+    });
+  }
+  $('#pt-ex-open').addEventListener('click', openPartnerExamples);
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-pt-jump]')) { e.preventDefault(); $('#pt-form-sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  $('#pt-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, v = function (n) { return (f.elements[n].value || '').trim(); }, err = $('#pt-err');
+    var rb = f.querySelector('input[name=recruit_by]:checked'), hc = parseInt(v('headcount'), 10);
+    var msg = !v('center_name') ? '센터 이름을 적어 주세요.' : !v('contact_name') ? '담당자 이름을 적어 주세요.'
+      : v('phone').replace(/\D/g, '').length < 8 ? '연락처를 확인해 주세요.' : !v('start_week') ? '희망 시기를 적어 주세요. 예: 3월 둘째 주'
+      : !(hc >= 5 && hc <= 10) ? '참여 인원은 5명에서 10명 사이로 적어 주세요.' : !v('routine_times') ? '루틴 횟수를 골라 주세요.'
+      : !rb ? '모집을 누가 할지 골라 주세요.' : !v('topic') && !f.elements.topic_consult.checked ? '희망 루틴 주제를 적거나 「상의하고 싶어요」를 골라 주세요.' : '';
+    if (msg) { err.textContent = msg; err.hidden = false; return; }
+    err.hidden = true;
+    var btn = $('#pt-submit'); btn.disabled = true; btn.textContent = '보내는 중…';
+    sb.from('partner_inquiries').insert({
+      center_name: v('center_name'), contact_name: v('contact_name'), phone: v('phone'), email: v('email') || null,
+      start_week: v('start_week'), headcount: hc, routine_times: v('routine_times'), recruit_by: rb.value,
+      topic: v('topic') || null, topic_consult: f.elements.topic_consult.checked, budget: v('budget') || null, message: v('message') || null,
+    }).then(function (r) {
+      btn.disabled = false; btn.textContent = '문의 보내기';
+      if (r.error) { err.textContent = '보내지 못했어요. 잠시 뒤에 다시 시도해 주세요.'; err.hidden = false; return; }
+      f.hidden = true; $('#pt-done').hidden = false; f.reset();
+    });
+  });
   function openCentersDlg() {
     var list = CENTERS.slice().sort(function (a, b) { return (b.routine_count - a.routine_count) || a.name.localeCompare(b.name, 'ko'); });
     $('#ctr-list').innerHTML = list.map(function (c, i) {
@@ -1651,6 +1821,7 @@ var REGION_DATA = {
     if (h === 'programs') view = 'programs';
     else if (/^program-g?\d+$/.test(h)) { view = 'program'; arg = h.slice(8); }
     else if (h === 'community') view = 'community';
+    else if (h === 'partner') view = 'partner';
     else if (h === 'login' || h === 'signup') { view = 'login'; arg = h; }
     else if (h === 'welcome' || h === 'mygather' || REC_TABS.indexOf(h) >= 0) {
       view = REC_TABS.indexOf(h) >= 0 ? 'record' : h; if (view === 'record') arg = h;
@@ -1671,6 +1842,7 @@ var REGION_DATA = {
     else if (view === 'welcome') $('#welcome-h').textContent = '환영해요, ' + ((state.profile && state.profile.name) || '') + '님!';
     else if (view === 'soon') renderSoon(arg);
     else if (view === 'community') renderCommunity();
+    else if (view === 'partner') renderPartner();
   }
   var lastHash = null;
   window.addEventListener('hashchange', function () { route(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
