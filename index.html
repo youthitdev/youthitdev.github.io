@@ -141,6 +141,10 @@
   }
   .moreprog { display: flex; justify-content: center; margin-top: 22px; }
   /* 함께하는 청소년 센터(2026-12-30) — 한 줄로 옆으로 흘러감. PC 5개·모바일 2개쯤 보이고, 다 들어가면 멈춰 있음 */
+  .ctr-open { all: unset; cursor: pointer; } .ctr-open:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .ctr-row { display: flex; align-items: center; gap: 10px; padding: 12px 2px; border-top: 1px solid #F2F3F7; text-decoration: none; color: inherit; } .ctr-row:first-child { border-top: 0; }
+  .ctr-row i { font-style: normal; width: 22px; flex-shrink: 0; font-weight: 700; color: #aaa; } .ctr-row i.top { color: #3B3FC9; }
+  .ctr-row b { flex: 1; font-size: 14px; color: #111; word-break: keep-all; } .ctr-row span { flex-shrink: 0; background: #EEF0FF; color: #3B3FC9; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
   .ctr-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); }
   .ctr-track { display: flex; gap: 14px; width: max-content; padding: 4px 0 10px; }
   .ctr-track.roll { animation: ctrX var(--dur, 30s) linear infinite; }
@@ -453,7 +457,7 @@
     <div class="moreprog"><a class="btn ghost" href="#programs">프로그램 더 보기 ›</a></div>
 
     <div class="sec" id="centers-sec" hidden>
-      <div class="sec-head"><div><h2>함께하는 청소년 센터</h2><p>유스-잇과 한끗루틴을 함께 만들어 가는 센터예요.</p></div></div>
+      <div class="sec-head"><div><h2><button type="button" class="ctr-open" data-ctr-open="1">🤝 함께하는 청소년 센터</button></h2><p>유스-잇과 한끗루틴을 함께 만들어 가는 센터예요.</p></div><button type="button" class="btn ghost sm" data-ctr-open="1">전체 보기 ›</button></div>
       <div class="ctr-wrap"><div class="ctr-track" id="centers"></div></div>
     </div>
 
@@ -611,6 +615,7 @@
   <div style="display:flex;gap:8px"><button class="btn ghost" type="button" id="rwd-cancel" style="flex:1">취소</button><button class="btn" type="submit" id="rwd-submit" style="flex:2">교환 신청</button></div>
 </form></dialog>
 <dialog class="policy" id="rn-dlg" style="max-width:340px;text-align:center"><b style="display:block;font-size:15px;line-height:1.5;margin-bottom:6px">실명이 맞나요? 가입 후에는 바꿀 수 없어요</b><div id="rn-val" style="font-size:14px;font-weight:600;color:#2E33BC;margin-bottom:16px;word-break:break-all"></div><div style="display:flex;gap:8px"><button class="btn ghost" type="button" data-rn="0" style="flex:1">다시 적을게요</button><button class="btn" type="button" data-rn="1" style="flex:1">맞아요</button></div></dialog>
+<dialog class="policy" id="ctr-dlg" style="max-width:460px"><h3 style="font-size:17px;margin-bottom:4px">🤝 함께하는 청소년 센터</h3><p style="font-size:12.5px;color:#888;margin-bottom:12px">한끗루틴을 함께한 횟수가 많은 순서예요.</p><div class="pbody2" id="ctr-list"></div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 <dialog class="policy" id="policy-dlg"><h3 style="font-size:17px;margin-bottom:12px">개인정보처리방침</h3><div class="pbody2" id="policy-body">불러오는 중...</div><form method="dialog" style="margin-top:14px"><button class="btn" style="width:100%">닫기</button></form></dialog>
 
 <script>
@@ -778,6 +783,16 @@ var REGION_DATA = {
     tr.classList.toggle('roll', roll);
     $$('.ctr', tr).forEach(function (a, i) { if (i >= CENTERS.length) { a.setAttribute('aria-hidden', 'true'); a.setAttribute('tabindex', '-1'); } });
   }
+  function openCentersDlg() {
+    var list = CENTERS.slice().sort(function (a, b) { return (b.routine_count - a.routine_count) || a.name.localeCompare(b.name, 'ko'); });
+    $('#ctr-list').innerHTML = list.map(function (c, i) {
+      var link = /^https?:\/\//i.test(c.link_url || '');
+      var inner = '<i' + (i < 3 ? ' class="top"' : '') + '>' + (i + 1) + '</i><b>' + esc(c.name) + (link ? ' <small style="color:#bbb;font-weight:400">↗</small>' : '') + '</b>' + (c.routine_count ? '<span>' + c.routine_count + '회</span>' : '');
+      return link ? '<a class="ctr-row" href="' + esc(c.link_url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="ctr-row">' + inner + '</div>';
+    }).join('');
+    var d = $('#ctr-dlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-ctr-open]')) openCentersDlg(); });
   var ctrRT;
   window.addEventListener('resize', function () { clearTimeout(ctrRT); ctrRT = setTimeout(renderCenters, 200); });
   function loadPrograms() {
