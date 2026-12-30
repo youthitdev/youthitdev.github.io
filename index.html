@@ -140,6 +140,18 @@
     .sctl .sbtn { width: 30px; height: 30px; }
   }
   .moreprog { display: flex; justify-content: center; margin-top: 22px; }
+  /* 함께하는 청소년 센터(2026-12-30) — 한 줄로 옆으로 흘러감. PC 5개·모바일 2개쯤 보이고, 다 들어가면 멈춰 있음 */
+  .ctr-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); }
+  .ctr-track { display: flex; gap: 14px; width: max-content; padding: 4px 0 10px; }
+  .ctr-track.roll { animation: ctrX var(--dur, 30s) linear infinite; }
+  .ctr-wrap:hover .ctr-track, .ctr-wrap:active .ctr-track { animation-play-state: paused; }
+  @keyframes ctrX { to { transform: translateX(calc(-1 * var(--shift, 0px))); } }
+  .ctr { flex: 0 0 var(--cw, 200px); width: var(--cw, 200px); min-width: 0; box-sizing: border-box; background: var(--panel, #fff); border: 1px solid var(--line, #e8e9f2); border-radius: 16px; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: inherit; box-shadow: 0 4px 14px rgba(40,40,90,.05); }
+  a.ctr:hover { border-color: #c9cbf3; }
+  .ctr b { font-size: 14px; font-weight: 800; text-align: center; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+  .ctr span { background: #EEF0FF; color: #3B3FC9; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 700px) { .ctr { padding: 14px 8px; gap: 8px; } .ctr b { font-size: 12.5px; } .ctr span { font-size: 11.5px; padding: 3px 8px; } }
+  @media (prefers-reduced-motion: reduce) { .ctr-wrap { overflow-x: auto; } .ctr-track.roll { animation: none; } }
 
   /* 프로그램 카드 */
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -440,6 +452,11 @@
     </div>
     <div class="moreprog"><a class="btn ghost" href="#programs">프로그램 더 보기 ›</a></div>
 
+    <div class="sec" id="centers-sec" hidden>
+      <div class="sec-head"><div><h2>함께하는 청소년 센터</h2><p>유스-잇과 한끗루틴을 함께 만들어 가는 센터예요.</p></div></div>
+      <div class="ctr-wrap"><div class="ctr-track" id="centers"></div></div>
+    </div>
+
     <div class="sec">
       <div class="sec-head"><div><h2>활동하면 자동으로 기록돼요</h2><p>따로 적지 않아도 인증과 출석이 나의 활동에 쌓여요.</p></div></div>
       <ol class="infog">
@@ -731,6 +748,38 @@ var REGION_DATA = {
     return fetch(SB_URL + '/rest/v1/' + path, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
   }
+  /* 함께하는 청소년 센터(2026-12-30, 마이그레이션 2026-12-30c) — 관리자 「센터」 탭에서 등록, 루틴 파트너·후원 기관 중 센터는 자동 등록. 숫자 = 함께한 한끗루틴 수 */
+  var CENTERS = [];
+  function loadCenters() {
+    return getJSON('youth_centers_public?select=name,link_url,sort_order,routine_count').then(function (rows) {
+      CENTERS = (rows || []).sort(function (a, b) { return (a.sort_order - b.sort_order) || (b.routine_count - a.routine_count) || a.name.localeCompare(b.name, 'ko'); });
+      renderCenters();
+    }).catch(function () {});
+  }
+  function centerHtml(c) {
+    var inner = '<b>' + esc(c.name) + '</b>' + (c.routine_count ? '<span>🌱 한끗루틴 ' + c.routine_count + '회</span>' : '');
+    var u = /^https?:\/\//i.test(c.link_url || '') ? c.link_url : '';
+    return u ? '<a class="ctr" href="' + esc(u) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="ctr">' + inner + '</div>';
+  }
+  function renderCenters() {
+    var sec = $('#centers-sec'), tr = $('#centers');
+    if (!sec) return;
+    sec.hidden = !CENTERS.length;
+    if (!CENTERS.length) return;
+    var wrap = tr.parentNode, gap = 14, per = window.innerWidth <= 700 ? 2.2 : 5;
+    var w = wrap.clientWidth; if (!w) return;   // 홈이 안 보일 땐 폭을 못 재서 다음에(renderHome에서) 다시 그림
+    var cw = Math.floor((w - gap * (Math.ceil(per) - 1)) / per);
+    var roll = CENTERS.length > Math.floor(per);
+    var one = CENTERS.map(centerHtml).join('');
+    tr.innerHTML = roll ? one + one : one;   // 흘러갈 땐 두 번 이어 붙여 끊김 없이
+    tr.style.setProperty('--cw', cw + 'px');
+    tr.style.setProperty('--shift', roll ? (tr.children[CENTERS.length].offsetLeft - tr.children[0].offsetLeft) + 'px' : '0px');
+    tr.style.setProperty('--dur', (CENTERS.length * 4) + 's');
+    tr.classList.toggle('roll', roll);
+    $$('.ctr', tr).forEach(function (a, i) { if (i >= CENTERS.length) { a.setAttribute('aria-hidden', 'true'); a.setAttribute('tabindex', '-1'); } });
+  }
+  var ctrRT;
+  window.addEventListener('resize', function () { clearTimeout(ctrRT); ctrRT = setTimeout(renderCenters, 200); });
   function loadPrograms() {
     // 소모임 표가 아직 없거나 오류여도 한끗루틴 목록은 보이게(소모임만 빈 목록)
     return Promise.all([
@@ -890,6 +939,7 @@ var REGION_DATA = {
     rn.innerHTML = run.slice(0, 3).map(cardHtml).join('');
     $('#home-run-sec').hidden = !run.length;
     renderFinish();
+    renderCenters();
   }
 
   /* 루틴 마무리 카드 — 마지막 날(그날 인증 뒤)부터 6일 더, 후기 +20N·만족도 +10N. ✕로 닫으면 한끗루틴과 같이 숨김(같은 주소라 저장소 공유) */
@@ -1695,6 +1745,7 @@ var REGION_DATA = {
   route();
   lastHash = location.hash;
   loadPrograms().then(route);
+  loadCenters();
   if (sb) {
     sb.auth.getSession().then(function (res) { return onSession(res.data && res.data.session); });
     sb.auth.onAuthStateChange(function (event, session) {
