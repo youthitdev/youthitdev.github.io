@@ -648,7 +648,7 @@
       <form class="wform" id="signup-form" novalidate hidden>
         <h3>유스-잇에 가입해요</h3>
         <div class="notice info">한끗루틴에서 쓰던 계정이 있다면 가입하지 않고 로그인하면 돼요. 같은 계정이에요.</div>
-        <label for="su-nick">닉네임<input type="text" id="su-nick" placeholder="앱에서 쓸 이름" maxlength="20"></label>
+        <label for="su-nick">닉네임<input type="text" id="su-nick" placeholder="앱에서 쓸 이름 (10자까지)" maxlength="10"></label>
         <label for="su-name">이름 (실명)<input type="text" id="su-name" placeholder="이름" autocomplete="name"></label>
         <small style="margin-top:-6px">리워드 받을 때 필요하니 실명으로 적어 주세요.</small>
         <label for="su-birth">생년월일<input type="date" id="su-birth"></label>
@@ -1376,6 +1376,14 @@ var REGION_DATA = {
       else setMsg('li-msg', email + '로 재설정 링크를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.', true);
     });
   });
+  // 닉네임 중복 막기(2026-12-31b, 한끗루틴과 같은 규칙) — 띄어쓰기·영문 대소문자 무시, 자기 자신은 뺌. 최종 판단은 서버
+  var NICK_TAKEN_MSG = '이미 다른 사람이 쓰고 있는 닉네임이에요. 다른 닉네임을 적어 주세요.';
+  function nickKey(s) { return String(s || '').replace(/\s/g, '').toLowerCase(); }
+  function isNickTakenErr(err) { return /이미 다른 사람이 쓰고 있는 닉네임/.test((err && err.message) || ''); }
+  // true=사용 가능, false=사용 중, null=확인 못 함
+  function nickAvailable(name) {
+    return sb.rpc('nickname_available', { p_name: name }).then(function (r) { return r.error ? null : r.data === true; }, function () { return null; });
+  }
   $('#signup-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (id) { return $('#' + id).value.trim(); };
@@ -1388,6 +1396,9 @@ var REGION_DATA = {
     if (age < 14) return setMsg('su-msg', '만 14세 이상만 가입할 수 있어요.');
     if (pw.length < 6) return setMsg('su-msg', '비밀번호는 6자 이상이어야 해요.');
     if (!school) return setMsg('su-msg', '재학 상태를 골라 주세요.');
+    if (name.length > 10) return setMsg('su-msg', '닉네임은 10자까지 적을 수 있어요.');
+    nickAvailable(name).then(function (avail) {
+    if (avail === false) return setMsg('su-msg', NICK_TAKEN_MSG);
     confirmRealName(real, name).then(function (ok) {
     if (!ok) return setMsg('su-msg', '');
     setMsg('su-msg', '가입 중...', true);
@@ -1395,11 +1406,18 @@ var REGION_DATA = {
       name: name, role: 'youth', real_name: real, birth_date: birth, phone: phone,
       region_sido: sido, region_sigugun: gu, school_status: school, marketing_agreed: $('#su-mkt').checked
     } } }).then(function (res) {
-      if (res.error) return setMsg('su-msg', /registered/i.test(res.error.message) ? '이미 가입된 이메일이에요. 로그인해 주세요.' : res.error.message);
+      if (res.error) {
+        if (/registered/i.test(res.error.message)) return setMsg('su-msg', '이미 가입된 이메일이에요. 로그인해 주세요.');
+        // 같은 닉네임으로 동시에 가입하면 서버가 한 명만 받음
+        if (isNickTakenErr(res.error)) return setMsg('su-msg', NICK_TAKEN_MSG);
+        if (/database error/i.test(res.error.message)) return nickAvailable(name).then(function (a) { setMsg('su-msg', a === false ? NICK_TAKEN_MSG : res.error.message); });
+        return setMsg('su-msg', res.error.message);
+      }
       if (!res.data.session) return setMsg('su-msg', '가입됐어요! ' + email + '로 온 확인 메일을 눌러 주세요.', true);
       setMsg('su-msg', '');
       state.returnTo = '#welcome';
       onSession(res.data.session).then(afterLogin);
+    });
     });
     });
   });
@@ -1484,6 +1502,10 @@ var REGION_DATA = {
       if (youth && (!phone || !sido || !gu)) return setMsg('pf-msg', '연락처와 거주 지역을 모두 적어 주세요.');
       // 청소년 닉네임은 나다움 100N으로만 바꿈(서버 change_nickname이 차감·기록, 2026-12-24)
       var nickChanged = nick !== (p.name || ''), bal = p.nadaeum || 0;
+      // 닉네임을 바꿀 때만 겹치는지 먼저 확인 — 닉네임 그대로면 확인 안 함
+      var check = (nickChanged && nickKey(nick) !== nickKey(p.name)) ? nickAvailable(nick) : Promise.resolve(true);
+      check.then(function (avail) {
+      if (avail === false) return setMsg('pf-msg', NICK_TAKEN_MSG);
       if (youth && nickChanged) {
         if (bal < 100) return setMsg('pf-msg', '닉네임을 바꾸려면 나다움 100N이 필요해요. (지금 ' + bal + 'N)');
         if (!confirm('닉네임을 「' + nick + '」(으)로 바꿀까요?\n나다움 100N이 차감돼요. (지금 ' + bal + 'N → ' + (bal - 100) + 'N)')) return;
@@ -1493,13 +1515,14 @@ var REGION_DATA = {
       if (!youth) upd.name = nick;
       var first = (youth && nickChanged) ? sb.rpc('change_nickname', { p_name: nick }) : Promise.resolve({});
       first.then(function (r0) {
-        if (r0 && r0.error) return setMsg('pf-msg', '닉네임을 바꾸지 못했어요: ' + r0.error.message);
+        if (r0 && r0.error) return setMsg('pf-msg', isNickTakenErr(r0.error) ? NICK_TAKEN_MSG : '닉네임을 바꾸지 못했어요: ' + r0.error.message);
         if (youth && nickChanged) { p.name = nick; p.nadaeum = typeof r0.data === 'number' ? r0.data : bal - 100; }
         return sb.from('profiles').update(upd).eq('id', state.user.id).then(function (res) {
-          if (res.error) return setMsg('pf-msg', '저장하지 못했어요: ' + res.error.message);
+          if (res.error) return setMsg('pf-msg', isNickTakenErr(res.error) ? NICK_TAKEN_MSG : '저장하지 못했어요: ' + res.error.message);
           Object.keys(upd).forEach(function (k) { p[k] = upd[k]; });
           renderTools(); setMsg('pf-msg', '저장했어요.', true);
         });
+      });
       });
     });
   }
