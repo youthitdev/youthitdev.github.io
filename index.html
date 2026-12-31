@@ -340,6 +340,11 @@
 
   /* 위쪽 오른쪽: 로그인 전 로그인·가입, 로그인 후 내 메뉴 */
   .tools { display: flex; align-items: center; gap: 8px; }
+  /* 후원하기(2026-12-31) — 유스보이스 후원 페이지로. 좁은 화면에선 위쪽 버튼은 숨기고 맨 아래 줄만 */
+  .donate-btn { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; border: 1.5px solid #86CC00; color: #4C7A00; font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; background: #fff; }
+  .donate-btn:hover { background: #F3FBE4; }
+  @media (max-width: 720px) { .donate-btn { display: none; } }
+  footer .donate-line a { color: #4C7A00; font-weight: 700; }
   .mewrap { position: relative; }
   .me { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; background: transparent; border: 0; padding: 0; }
   .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--sun); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
@@ -710,6 +715,7 @@
   <footer>
     <div><b>유스-잇</b><br>유스보이스가 운영하는 학교 밖 청소년 커뮤니티 · Youth-it</div>
     <p>문의는 <a href="/routine/">한끗루틴</a> 안의 문의하기로 남겨 주세요.</p>
+    <p class="donate-line">학교 밖 청소년과 함께하는 유스보이스를 응원해 주세요. <a href="https://secure.donus.org/youthvoice/pay/step1_direct?dontype=25&period=pledge" target="_blank" rel="noopener">💚 후원하기 ↗</a></p>
   </footer>
 </main>
 <dialog class="policy" id="rwd-dlg"><form class="wform" id="rwd-form" novalidate style="gap:12px;display:flex;flex-direction:column">
@@ -1303,12 +1309,14 @@ var REGION_DATA = {
   }
 
   /* ── 위쪽 오른쪽 ── */
+  var DONATE_URL = 'https://secure.donus.org/youthvoice/pay/step1_direct?dontype=25&period=pledge';
   function renderTools() {
     var t = $('#tools');
     if (!state.authReady) { t.innerHTML = ''; return; }
-    if (!state.user) { t.innerHTML = '<a class="btn ghost sm" href="#login">로그인</a><a class="btn sm" href="#signup">가입하기</a>'; return; }
+    var donate = '<a class="donate-btn" href="' + DONATE_URL + '" target="_blank" rel="noopener">💚 후원하기</a>';
+    if (!state.user) { t.innerHTML = donate + '<a class="btn ghost sm" href="#login">로그인</a><a class="btn sm" href="#signup">가입하기</a>'; return; }
     var name = (state.profile && state.profile.name) || '나', role = state.profile && ROLE_LABEL[state.profile.role];
-    t.innerHTML = '<div class="mewrap"><button class="me" type="button" id="me-btn" aria-haspopup="true" aria-expanded="false"><span class="mename">' + esc(name) + '님</span>' +
+    t.innerHTML = donate + '<div class="mewrap"><button class="me" type="button" id="me-btn" aria-haspopup="true" aria-expanded="false"><span class="mename">' + esc(name) + '님</span>' +
       (role ? '<span class="rolechip">' + esc(role) + '</span>' : '') + '<span class="avatar">' + esc(name.charAt(0)) + '</span></button>' +
       '<div class="menu" id="menu" hidden>' + (state.isLeader ? '<a href="#mygather">🎲 내 모임</a>' : '') + '<a href="#record">📒 내 기록</a><a href="#shop">🎁 상점</a><a href="#profile">내 정보</a><a href="' + ROUTINE_BASE + '">한끗루틴 가기 ↗</a><hr><button type="button" data-logout="1">로그아웃</button></div></div>';
   }
