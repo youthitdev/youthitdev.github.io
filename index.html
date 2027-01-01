@@ -1141,7 +1141,7 @@ var REGION_DATA = {
     if (!uid || !state.profile || state.profile.role !== 'youth') { state.fin = []; return Promise.resolve(); }
     var today = ymd(new Date());
     return Promise.all([
-      sb.from('routine_participants').select('routine_id,approved_at,duration_days,routines(id,title,end_date,is_free,archived)').eq('user_id', uid).eq('status', 'approved'),
+      sb.from('routine_participants').select('routine_id,approved_at,duration_days,routines(id,title,end_date,is_free,archived,routine_type)').eq('user_id', uid).eq('status', 'approved'),
       sb.from('routine_surveys').select('routine_id').eq('user_id', uid),
       sb.from('posts').select('routine_id').eq('author_id', uid).eq('type', 'review'),
       sb.from('certifications').select('routine_id').eq('user_id', uid).gte('created_at', new Date(today + 'T00:00:00').toISOString()),
@@ -1153,14 +1153,15 @@ var REGION_DATA = {
       var ct = (res[3].data || []).map(function (x) { return x.routine_id; });
       var pend = {}; (res[4].data || []).forEach(function (x) { pend[x.routine_id] = (pend[x.routine_id] || 0) + x.amount; });
       state.fin = (res[0].data || []).map(function (p) {
-        var r = p.routines; if (!r || r.archived) return null;
+        var r = p.routines; if (!r || r.archived || r.routine_type === 'event') return null;   // 이벤트는 후기·만족도 없음
         var end = r.is_free ? (p.approved_at ? addDays(p.approved_at.slice(0, 10), (p.duration_days || 1) - 1) : null) : r.end_date;
         if (!end) return null;
         var ok = today === end ? ct.indexOf(r.id) >= 0 : (today > end && today <= addDays(end, 6));
         if (!ok) return null;
-        var done = { rv: rv.indexOf(r.id) >= 0, sv: sv.indexOf(r.id) >= 0 };
+        var noRv = !!r.is_free;   // 상시 루틴은 후기 없음(2027-01-01)
+        var done = { rv: noRv || rv.indexOf(r.id) >= 0, sv: sv.indexOf(r.id) >= 0 };
         if (done.rv && done.sv) return null;
-        return { id: r.id, title: r.title, rv: done.rv, sv: done.sv, pend: done.sv ? 0 : (pend[r.id] || 0) };
+        return { id: r.id, title: r.title, rv: done.rv, noRv: noRv, sv: done.sv, pend: done.sv ? 0 : (pend[r.id] || 0) };
       }).filter(Boolean);
     }).catch(function () { state.fin = []; });
   }
@@ -1172,7 +1173,7 @@ var REGION_DATA = {
       return '<div class="fin"><button class="x" type="button" data-fin="' + f.id + '" aria-label="닫기">✕</button>' +
         '<div class="t">🏅 ' + esc(f.title) + '</div>' +
         (f.pend ? '<div class="pd">🎁 이 루틴에서 모은 <b>' + f.pend + 'N</b>이 기다리고 있어요</div>' : '') + '<div class="bs">' +
-        (f.rv ? '<span>✓ 후기 완료</span>' : '<a href="' + ROUTINE_BASE + '?write=review&rid=' + f.id + '">✍️ 후기 +20N</a>') +
+        (f.noRv ? '' : f.rv ? '<span>✓ 후기 완료</span>' : '<a href="' + ROUTINE_BASE + '?write=review&rid=' + f.id + '">✍️ 후기 +20N</a>') +
         (f.sv ? '<span>✓ 만족도 완료</span>' : '<a href="' + ROUTINE_BASE + '?survey=' + f.id + '">📋 만족도 ' + (f.pend ? (f.pend + 10) + 'N 받기' : '+10N') + '</a>') +
         '</div></div>';
     }).join('');
